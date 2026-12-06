@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Results - GHOST</title>
+<meta name="description" content="Measured results from the GHOST public-data demo. No numbers published yet; this page states exactly what will be published.">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%230a0b0d'/%3E%3Crect x='4' y='4' width='8' height='8' fill='none' stroke='%236fe3c4'/%3E%3Crect x='6.5' y='6.5' width='3' height='3' fill='%236fe3c4'/%3E%3C/svg%3E">
+</head>
+<body>
+
+<nav class="nav">
+  <div class="wrap">
+    <a class="brand" href="index.html"><span class="mark"></span><span class="word">GHOST</span></a>
+    <div class="navlinks">
+      <a href="index.html">Overview</a>
+      <a href="docs.html">Documentation</a>
+      <a href="results.html" aria-current="page">Results</a>
+      <a href="sales.html">Trial &amp; pricing</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero" style="padding:80px 0 56px">
+  <div class="wrap">
+    <div class="eyebrow">Measured results <span class="sep">/</span> Public-data demo</div>
+    <h1 style="margin-top:20px;max-width:24ch">No numbers are published yet. Here is what will be.</h1>
+    <p class="lead" style="margin-top:24px">The first capture window is running now. Until it is complete and analysed, this page carries no performance figures at all, because a figure invented now would make every later number worthless.</p>
+    <div class="status">
+      <div class="row">
+        <div class="cell">
+          <div class="k">Capture</div>
+          <div class="v"><span class="dot dot-live"></span>Live public tape, two venues, three pairs.</div>
+        </div>
+        <div class="cell">
+          <div class="k">Analysis</div>
+          <div class="v"><span class="dot dot-part"></span>Reconstruction and follower detection in calibration.</div>
+        </div>
+        <div class="cell">
+          <div class="k">Publication</div>
+          <div class="v"><span class="dot dot-none"></span>Pending. This page changes when the numbers exist.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section>
+  <div class="wrap">
+    <div class="sechead"><div class="num">01</div><div><h2>What will be published, field by field.</h2></div></div>
+    <p class="muted" style="max-width:66ch">Every one of these comes out of a stored capture and a frozen parameter set, so a reader can recompute it. Fields that come back empty will be shown as empty.</p>
+    <table>
+      <thead><tr><th style="width:34%">Measure</th><th style="width:16%">Status</th><th>What it will say</th></tr></thead>
+      <tbody>
+        <tr><td>Capture window</td><td><span class="tag tag-part">Pending</span></td><td>Venue, pair, exact start and end timestamps, duration, total trades captured per stream.</td></tr>
+        <tr><td>Segmentation parameters</td><td><span class="tag tag-part">Pending</span></td><td>The burst threshold and the observed gap distribution it was set from.</td></tr>
+        <tr><td>Parents reconstructed</td><td><span class="tag tag-part">Pending</span></td><td>Count, size distribution, child counts, and the count at neighbouring parameter settings so the sensitivity is visible.</td></tr>
+        <tr><td>Largest reconstructed parent</td><td><span class="tag tag-part">Pending</span></td><td>One worked example with its child count, notional, VWAP, time window and the tape it was rebuilt from.</td></tr>
+        <tr><td>Follower candidates tested</td><td><span class="tag tag-part">Pending</span></td><td>How many clusters were tested and how many were rejected, with the reason for each rejection.</td></tr>
+        <tr><td>Lag distribution</td><td><span class="tag tag-part">Pending</span></td><td>Median, 10th and 90th percentile of measured lag, in milliseconds, with the timestamp resolution stated.</td></tr>
+        <tr><td>Match rate and significance</td><td><span class="tag tag-part">Pending</span></td><td>Match rates for confirmed candidates, and the permutation-test p-value for each.</td></tr>
+        <tr><td>False-positive check</td><td><span class="tag tag-part">Pending</span></td><td>The same detector run on shifted timestamps, to show what it reports when there is nothing to find.</td></tr>
+        <tr><td>Exposure estimate</td><td><span class="tag tag-part">Pending</span></td><td>The estimate with its formula, horizon and assumptions, or a statement that it could not be computed and why.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="sechead"><div class="num">02</div><div><h2>The commitment.</h2></div></div>
+    <div class="prose">
+      <p>If the follower detection does not hold up on real data, this page will say so, with the numbers that failed. That is a harder commitment than it sounds: it is much easier to widen a threshold until something appears.</p>
+      <p>Three rules govern what appears here:</p>
+      <ul>
+        <li>Every number comes from a stored capture, with the window and parameter set attached.</li>
+        <li>No estimate is presented as a measurement. Model-dependent figures are labelled as such.</li>
+        <li>A negative result is published with the same prominence as a positive one.</li>
+      </ul>
+      <p>Until then, the honest state of this page is the one above: nothing measured, everything named.</p>
+    </div>
+  </div>
+</section>
+
+<div class="cta">
+  <div class="wrap">
+    <div class="inner">
+      <div>
+        <h2>Want to see it run before the numbers land?</h2>
+        <p>The demo can be shown live on a call, on the tape as it arrives. What it shows is what it shows.</p>
+      </div>
+      <a class="btn btn-primary" href="mailto:ahmedpdf445@gmail.com?subject=GHOST%20live%20demo">Request a live demo</a>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <div class="col">
+      <div class="fmono" style="margin-bottom:12px">GHOST</div>
+      <p>Order-flow forensics. Research demo, version 0.1, 6 December 2026.</p>
+      <p>Nothing on this site is investment advice, a guarantee of detection, or an offer to manage money.</p>
+    </div>
+    <div class="col">
+      <div class="fmono" style="margin-bottom:12px">Contact</div>
+      <p><a href="mailto:ahmedpdf445@gmail.com?subject=GHOST">ahmedpdf445@gmail.com</a></p>
+      <p><a href="index.html">Overview</a> · <a href="docs.html">Documentation</a> · <a href="sales.html">Trial &amp; pricing</a></p>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

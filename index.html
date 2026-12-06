@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GHOST - order-flow forensics for execution desks</title>
+<meta name="description" content="GHOST reconstructs a parent order from the child orders that made it, identifies the participant reproducing those fills, and measures the lag in milliseconds. Research demo on live public market data.">
+<meta name="robots" content="index,follow">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%230a0b0d'/%3E%3Crect x='4' y='4' width='8' height='8' fill='none' stroke='%236fe3c4'/%3E%3Crect x='6.5' y='6.5' width='3' height='3' fill='%236fe3c4'/%3E%3C/svg%3E">
+</head>
+<body>
+
+<nav class="nav">
+  <div class="wrap">
+    <a class="brand" href="index.html"><span class="mark"></span><span class="word">GHOST</span></a>
+    <div class="navlinks">
+      <a href="index.html" aria-current="page">Overview</a>
+      <a href="docs.html">Documentation</a>
+      <a href="results.html">Results</a>
+      <a href="sales.html">Trial &amp; pricing</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow">Order-flow forensics <span class="sep">/</span> Research demo, v0.1</div>
+    <h1 style="margin-top:22px">Reassemble the parent. Find the follower. Measure the lag.</h1>
+    <p class="lead">GHOST is an order-flow forensics system for execution desks. It reconstructs a large parent order from the child orders that made it, identifies the participant that reproduces those fills after the fact, and measures the delay in milliseconds.</p>
+
+    <div class="actions">
+      <a class="btn btn-primary" href="sales.html">Request a technical briefing</a>
+      <a class="btn" href="docs.html">Read the documentation</a>
+    </div>
+
+    <div class="status">
+      <div class="row">
+        <div class="cell">
+          <div class="k">What is running today</div>
+          <div class="v"><span class="dot dot-live"></span>Public-data demo: live trade and order-book capture from two crypto venues, parent-order reconstruction and follower measurement.</div>
+        </div>
+        <div class="cell">
+          <div class="k">What is not built</div>
+          <div class="v"><span class="dot dot-none"></span>Client order feeds, equities and FX coverage, the 60-second alert path, and all compliance certifications.</div>
+        </div>
+        <div class="cell">
+          <div class="k">Published performance numbers</div>
+          <div class="v"><span class="dot dot-part"></span>None yet. The first capture window is being measured now. <a href="results.html">Results</a> will carry the numbers, including any that disappoint.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section>
+  <div class="wrap">
+    <div class="sechead"><div class="num">01</div><div><h2>A split order is still one order.</h2></div></div>
+    <div class="prose">
+      <p>When a desk works a large position, it does not send one order. It cuts the parent into hundreds of children and spreads them across minutes, sometimes hours. Each child is small enough to disappear into the tape. Together they do not.</p>
+      <p>The children share a signature: one aggressor side, similar clip sizes, a price band the desk is willing to pay, and a rhythm of repetition. A participant reading the tape can infer the parent from that signature and trade ahead of the children that have not printed yet. The desk experiences the result as slippage with no visible cause: its own fills get worse as it goes, and the book moves before it arrives.</p>
+      <p>The same inference can be run in the other direction. If the children can be reassembled into the parent, then any participant whose fills systematically reproduce the parent's fill schedule is not trading independently. It is following.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="sechead"><div class="num">02</div><div><h2>Three functions, one measurement.</h2></div></div>
+    <div class="grid g3">
+      <div class="card">
+        <div class="k">01 / REASSEMBLE</div>
+        <h3>Parent from children</h3>
+        <p>Consecutive prints on one side are grouped into marketable child orders, then runs of children are merged into a candidate parent using inter-arrival timing, clip-size similarity and price drift. The output is one parent order with its child count, notional, VWAP and time window.</p>
+      </div>
+      <div class="card">
+        <div class="k">02 / DETECT</div>
+        <h3>Follower and lag</h3>
+        <p>Every other cluster on the tape is tested against that parent's fill schedule. A follower must reproduce the sequence, not merely trade the same direction. The output is a measured lag in milliseconds, a match rate, and a confidence figure with the test that produced it.</p>
+      </div>
+      <div class="card">
+        <div class="k">03 / QUANTIFY</div>
+        <h3>Exposure, then a decision</h3>
+        <p>The exposure estimate converts the follower's replicated volume into the price impact the desk paid for it. That is the number a desk can act on: how much of the slippage belongs to someone else, and whether to change how the order is worked.</p>
+      </div>
+    </div>
+
+    <figure>
+      <svg viewBox="0 0 760 250" role="img" aria-label="Schematic: a parent order reconstructed from child prints, and a follower cluster reproducing the same schedule at a lag.">
+        <g font-family="ui-monospace, Menlo, monospace" font-size="10" fill="#6b727a">
+          <text x="0" y="14">PARENT ORDER (RECONSTRUCTED)</text>
+          <text x="0" y="96">CHILD ORDERS (TAPE)</text>
+          <text x="0" y="178">FOLLOWER CLUSTER</text>
+        </g>
+        <line x1="0" y1="30" x2="760" y2="30" stroke="#1e2228"/>
+        <rect x="60" y="22" width="440" height="16" fill="none" stroke="#3d8a78"/>
+        <rect x="60" y="22" width="440" height="16" fill="rgba(111,227,196,.10)"/>
+        <text x="512" y="34" font-family="ui-monospace, Menlo, monospace" font-size="10" fill="#6fe3c4">one order, 0.0s to 41.2s</text>
+
+        <line x1="0" y1="112" x2="760" y2="112" stroke="#1e2228"/>
+        <g fill="#9aa1a9">
+          <rect x="60" y="104" width="3" height="8"/><rect x="74" y="104" width="3" height="8"/><rect x="88" y="104" width="3" height="8"/>
+          <rect x="120" y="104" width="3" height="8"/><rect x="134" y="104" width="3" height="8"/>
+          <rect x="172" y="104" width="3" height="8"/><rect x="186" y="104" width="3" height="8"/><rect x="200" y="104" width="3" height="8"/>
+          <rect x="240" y="104" width="3" height="8"/><rect x="254" y="104" width="3" height="8"/>
+          <rect x="300" y="104" width="3" height="8"/><rect x="314" y="104" width="3" height="8"/><rect x="328" y="104" width="3" height="8"/>
+          <rect x="376" y="104" width="3" height="8"/><rect x="390" y="104" width="3" height="8"/>
+          <rect x="440" y="104" width="3" height="8"/><rect x="454" y="104" width="3" height="8"/><rect x="468" y="104" width="3" height="8"/>
+        </g>
+        <path d="M60 128 L60 138 L500 138 L500 128" fill="none" stroke="#2b3138" stroke-dasharray="3 3"/>
+        <text x="150" y="154" font-family="ui-monospace, Menlo, monospace" font-size="9.5" fill="#6b727a">merged by timing, size and price band</text>
+
+        <line x1="0" y1="194" x2="760" y2="194" stroke="#1e2228"/>
+        <g fill="#e3b26f" opacity=".85">
+          <rect x="71" y="186" width="3" height="8"/><rect x="85" y="186" width="3" height="8"/><rect x="99" y="186" width="3" height="8"/>
+          <rect x="131" y="186" width="3" height="8"/><rect x="145" y="186" width="3" height="8"/>
+          <rect x="183" y="186" width="3" height="8"/><rect x="197" y="186" width="3" height="8"/><rect x="211" y="186" width="3" height="8"/>
+          <rect x="251" y="186" width="3" height="8"/><rect x="265" y="186" width="3" height="8"/>
+          <rect x="311" y="186" width="3" height="8"/><rect x="325" y="186" width="3" height="8"/><rect x="339" y="186" width="3" height="8"/>
+          <rect x="387" y="186" width="3" height="8"/><rect x="401" y="186" width="3" height="8"/>
+          <rect x="451" y="186" width="3" height="8"/><rect x="465" y="186" width="3" height="8"/><rect x="479" y="186" width="3" height="8"/>
+        </g>
+        <line x1="60" y1="216" x2="71" y2="216" stroke="#e3b26f"/>
+        <line x1="60" y1="211" x2="60" y2="221" stroke="#e3b26f"/>
+        <line x1="71" y1="211" x2="71" y2="221" stroke="#e3b26f"/>
+        <text x="84" y="220" font-family="ui-monospace, Menlo, monospace" font-size="9.5" fill="#e3b26f">lag delta, measured in milliseconds</text>
+      </svg>
+      <figcaption>Schematic of the method. Not a data plot: the real capture is published on the results page.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="sechead"><div class="num">03</div><div><h2>What is built, and what is not.</h2></div></div>
+    <p class="muted" style="max-width:64ch">A buyer should be able to see the state of the system without a call. This table is the state as of 6 December 2026. It will change, and when it does the table changes with it.</p>
+    <table>
+      <thead><tr><th style="width:44%">Component</th><th style="width:18%">Status</th><th>Detail</th></tr></thead>
+      <tbody>
+        <tr><td>Public market data capture</td><td><span class="tag tag-live">Running</span></td><td>Live trade prints and order-book snapshots from Binance and Bybit, three pairs each. Read-only public endpoints, no keys, no accounts.</td></tr>
+        <tr><td>Child-order segmentation</td><td><span class="tag tag-live">Running</span></td><td>Aggressor-side prints grouped into marketable child orders; thresholds calibrated against the observed tape, not chosen to produce a result.</td></tr>
+        <tr><td>Parent-order reconstruction</td><td><span class="tag tag-part">Calibrating</span></td><td>Merging children into candidate parents by timing, clip-size similarity and price drift. Parameter set is being fixed against a real capture window.</td></tr>
+        <tr><td>Follower detection and lag</td><td><span class="tag tag-part">Calibrating</span></td><td>Lagged matching against the parent's fill schedule, with a permutation test for confidence. Measured numbers not yet published.</td></tr>
+        <tr><td>Exposure estimate</td><td><span class="tag tag-part">Specified</span></td><td>Method defined; not yet measured on a capture. Will be published with its formula and its assumptions.</td></tr>
+        <tr><td>Analyst view</td><td><span class="tag tag-part">In build</span></td><td>A live screen showing reconstructed parents and any follower found, with the numbers behind the verdict.</td></tr>
+        <tr><td>Client order feeds</td><td><span class="tag tag-none">Not built</span></td><td>Drop copies or FIX capture from a client's own venue connections. This is what a paid deployment requires and it does not exist yet.</td></tr>
+        <tr><td>Equities, futures and FX coverage</td><td><span class="tag tag-none">Not built</span></td><td>Everything measured so far is crypto, where the public tape is free and complete. Equities and FX need licensed data.</td></tr>
+        <tr><td>Alert path to a desk</td><td><span class="tag tag-none">Not built</span></td><td>The 60-second detect-to-human path is a design target, not a delivered feature. Nothing in this system places or cancels orders.</td></tr>
+        <tr><td>SOC 2 Type II, ISO 27001, GDPR program</td><td><span class="tag tag-none">Not started</span></td><td>No certification exists. A paid institutional deployment would begin with these, and the timeline would be agreed before signature.</td></tr>
+      </tbody>
+    </table>
+    <div class="note"><strong>Read that table as the product.</strong> Everything above it describes the method and the intent. The table describes what a client would actually receive on the day they sign.</div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="sechead"><div class="num">04</div><div><h2>No performance numbers have been published yet.</h2></div></div>
+    <div class="prose">
+      <p>Order-flow forensics is easy to fake. A system can always find a cluster that looks like a follower if the thresholds are loose enough, and a slide can always show a lag that sounds impressive. So the first public result from GHOST will be a full capture window: the exchange, the pair, the exact start and end times, the number of trades, the number of parents reconstructed, the lag distribution, the match rates, and the false-positive check.</p>
+      <p>If the follower detection does not hold up on the real tape, the results page will say that, with the numbers that failed.</p>
+      <p><a href="results.html">Current status of the results page</a></p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="sechead"><div class="num">05</div><div><h2>Proposed commercial terms.</h2></div></div>
+    <div class="prose">
+      <p>A GHOST deployment is licensed per institution, annually. The proposed list price is <strong style="color:#fff">USD 1,500,000 per year</strong>. No institution has paid it, and this page is not a claim that any has.</p>
+      <p>Before a licence, a paid or unpaid technical pilot is agreed on its own terms: scope, data, success criteria and exit, all written down before it starts. <a href="sales.html">What a pilot involves</a></p>
+    </div>
+  </div>
+</section>
+
+<div class="cta">
+  <div class="wrap">
+    <div class="inner">
+      <div>
+        <h2>Ask for the technical briefing.</h2>
+        <p>Thirty minutes, with the system open. Bring one question the demo should answer and it will be answered on the call, or the call will end with the reason it cannot be.</p>
+      </div>
+      <a class="btn btn-primary" href="mailto:ahmedpdf445@gmail.com?subject=GHOST%20technical%20briefing">Request a briefing</a>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <div class="col">
+      <div class="fmono" style="margin-bottom:12px">GHOST</div>
+      <p>Order-flow forensics. Research demo, version 0.1, 6 December 2026.</p>
+      <p>Nothing on this site is investment advice, a guarantee of detection, or an offer to manage money. GHOST does not place, route or cancel orders.</p>
+    </div>
+    <div class="col">
+      <div class="fmono" style="margin-bottom:12px">Contact</div>
+      <p><a href="mailto:ahmedpdf445@gmail.com?subject=GHOST">ahmedpdf445@gmail.com</a></p>
+      <p><a href="docs.html">Documentation</a> · <a href="results.html">Results</a> · <a href="sales.html">Trial &amp; pricing</a></p>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

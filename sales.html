@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trial and pricing - GHOST</title>
+<meta name="description" content="What a GHOST deployment includes, how a pilot is structured, the proposed price, and the claims this product does not make.">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%230a0b0d'/%3E%3Crect x='4' y='4' width='8' height='8' fill='none' stroke='%236fe3c4'/%3E%3Crect x='6.5' y='6.5' width='3' height='3' fill='%236fe3c4'/%3E%3C/svg%3E">
+</head>
+<body>
+
+<nav class="nav">
+  <div class="wrap">
+    <a class="brand" href="index.html"><span class="mark"></span><span class="word">GHOST</span></a>
+    <div class="navlinks">
+      <a href="index.html">Overview</a>
+      <a href="docs.html">Documentation</a>
+      <a href="results.html">Results</a>
+      <a href="sales.html" aria-current="page">Trial &amp; pricing</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero" style="padding:80px 0 56px">
+  <div class="wrap">
+    <div class="eyebrow">Commercial terms <span class="sep">/</span> Proposed, not yet contracted</div>
+    <h1 style="margin-top:20px;max-width:26ch">What you would be buying, and how you would find out whether it works.</h1>
+    <p class="lead" style="margin-top:24px">GHOST is sold to institutions that work large orders and want to know whether their flow is being reproduced by someone else. It is a measurement system with a written method and a published parameter set. It is not a trading system and it does not manage money.</p>
+  </div>
+</header>
+
+<section>
+  <div class="wrap">
+    <div class="sechead"><div class="num">01</div><div><h2>Who this is for.</h2></div></div>
+    <div class="grid g2">
+      <div class="card">
+        <div class="k">FIT</div>
+        <h3>Desks that work large orders</h3>
+        <p>Execution desks, systematic funds and prop firms whose parent orders are large enough to be worth copying, and who already measure slippage but cannot attribute it to another participant.</p>
+      </div>
+      <div class="card">
+        <div class="k">NOT FIT</div>
+        <h3>Anyone who wants a signal to trade</h3>
+        <p>GHOST does not generate entry or exit signals, does not predict prices, and does not trade. A firm looking for alpha from this data should not buy it.</p>
+      </div>
+    </div>
+    <p class="muted" style="margin-top:26px;max-width:66ch">A second honest boundary: GHOST is built for a firm analysing its own flow. It is not a surveillance product for watching other firms, and it will not be sold as one.</p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="sechead"><div class="num">02</div><div><h2>What a deployment includes.</h2></div></div>
+    <div class="grid g3">
+      <div class="card">
+        <div class="k">01</div>
+        <h3>Reconstruction of your parents</h3>
+        <p>Your own order and fill records, connected to market data, reassembled into parent orders with child counts, notional, VWAP and the working window. Delivered as records your systems can ingest, not only as screens.</p>
+      </div>
+      <div class="card">
+        <div class="k">02</div>
+        <h3>Follower measurement</h3>
+        <p>Candidate clusters tested against each parent, with lag, match rate, a significance test and a stated verdict. Conservative by design: "not established" is a normal and useful result.</p>
+      </div>
+      <div class="card">
+        <div class="k">03</div>
+        <h3>Exposure and reporting</h3>
+        <p>An estimate of the cost attributable to replicated volume, with its formula and horizon, plus a periodic written summary and analyst access to the people who built it.</p>
+      </div>
+    </div>
+    <div class="note"><strong>None of this is deployed at a client today.</strong> What exists is a working public-data demo of the method. An institutional deployment is a project that starts with the pilot below, and the documentation says exactly which parts do not exist yet.</div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="sechead"><div class="num">03</div><div><h2>How a pilot runs.</h2></div></div>
+    <table>
+      <thead><tr><th style="width:16%">Phase</th><th style="width:14%">Duration</th><th style="width:34%">What you provide</th><th>What you get</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>Method review</td><td>One call</td>
+          <td>Your quant or execution head, and the questions the method has to survive.</td>
+          <td>A written answer to each question, or a statement that the method does not cover it.</td>
+        </tr>
+        <tr>
+          <td>Public-data reproduction</td><td>1 to 2 weeks</td>
+          <td>Nothing. Instruments you care about, if you want them included.</td>
+          <td>The pipeline run on public data, the stored capture, and the parameter set, so your side can recompute the numbers independently.</td>
+        </tr>
+        <tr>
+          <td>Own-flow pilot</td><td>4 to 6 weeks</td>
+          <td>Order and fill records for an agreed set of parent orders, under NDA, in a format fixed up front. No trading access, no keys, no connectivity to your order path.</td>
+          <td>Parents reconstructed from your own records, followers tested, exposure estimated, and a written finding including the cases that failed.</td>
+        </tr>
+        <tr>
+          <td>Decision</td><td>One meeting</td>
+          <td>The agreed success criteria, measured.</td>
+          <td>Either a licence proposal, or a written statement of what did not meet the criteria. Both outcomes are contractual at the start.</td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="muted" style="max-width:66ch">Success criteria are written down before any client data is seen. A pilot whose criteria are set after the results is a sales exercise, not a test.</p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="sechead"><div class="num">04</div><div><h2>Price.</h2></div></div>
+    <div class="prose">
+      <p style="font-size:19px;color:#fff">Proposed licence: <strong>USD 1,500,000 per year, per institution.</strong></p>
+      <p>That figure is the proposed list price. No institution has paid it, no contract exists, and nothing on this site should be read as a claim that one has. Pilot terms, including any fee, are agreed per engagement and are not set by this page.</p>
+      <p>What the licence is intended to cover: the deployment described above, the pilot findings carried into production, analyst access to the team, and the written method with its parameter set and change history.</p>
+      <p>What it does not cover, and would be quoted separately: licensed market data for equities or FX, integration work into a specific execution stack, and any certification or audit programme a client requires.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="sechead"><div class="num">05</div><div><h2>What this page will not claim.</h2></div></div>
+    <div class="prose">
+      <p>A buyer evaluating a system at this price should be suspicious of a page that lists famous clients, a certification badge and a percentage improvement. So, plainly:</p>
+      <ul>
+        <li>There are <strong>no clients</strong>. No firm has bought GHOST, piloted it, or endorsed it.</li>
+        <li>There are <strong>no published performance numbers</strong> yet. The first capture window is being measured now and will be published in full, including anything that fails.</li>
+        <li>There are <strong>no certifications</strong>. No SOC 2 report, no ISO 27001 certificate, no GDPR program.</li>
+        <li>There is <strong>no multi-region infrastructure</strong>. The demo runs on one machine reading public data.</li>
+        <li>There is <strong>no guarantee</strong> that a follower will be found, and no guarantee that a finding would hold up in a dispute.</li>
+      </ul>
+      <p>The bet a buyer makes is on the method and on the people who can explain it. That is why the next step is a call with the system open rather than a deck.</p>
+    </div>
+  </div>
+</section>
+
+<div class="cta">
+  <div class="wrap">
+    <div class="inner">
+      <div>
+        <h2>Thirty minutes, with the system open.</h2>
+        <p>Bring one question the demo should answer. It gets answered on the call, or the call ends with the reason it cannot be. No deck, no pipeline review.</p>
+      </div>
+      <a class="btn btn-primary" href="mailto:ahmedpdf445@gmail.com?subject=GHOST%20technical%20briefing">Request a briefing</a>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <div class="col">
+      <div class="fmono" style="margin-bottom:12px">GHOST</div>
+      <p>Order-flow forensics. Research demo, version 0.1, 6 December 2026.</p>
+      <p>Proposed terms only. Nothing here is an offer capable of acceptance, investment advice, or a guarantee of detection.</p>
+    </div>
+    <div class="col">
+      <div class="fmono" style="margin-bottom:12px">Contact</div>
+      <p><a href="mailto:ahmedpdf445@gmail.com?subject=GHOST">ahmedpdf445@gmail.com</a></p>
+      <p><a href="index.html">Overview</a> · <a href="docs.html">Documentation</a> · <a href="results.html">Results</a></p>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
