@@ -102,6 +102,8 @@ section.tight{padding:56px 0}
 .warnbox .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--warn);margin-bottom:8px}
 
 /* tables */
+.tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.tablewrap table{margin:26px 0}
 table{width:100%;border-collapse:collapse;margin:26px 0;font-size:14.5px}
 th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top}
 th{font-family:var(--mono);font-size:10.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--dim);font-weight:500;border-bottom-color:var(--line2)}
@@ -167,6 +169,7 @@ footer a{color:var(--muted);border-bottom-color:var(--line2)}
   .navlinks a{font-size:12.5px}
 }
 @media (max-width:640px){
+  .tablewrap table{min-width:560px}
   .nav .wrap{height:auto;padding:12px 18px;flex-wrap:wrap;row-gap:8px}
   .navlinks{gap:15px}
   .navlinks a{font-size:12px}

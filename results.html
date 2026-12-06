@@ -49,7 +49,7 @@
 <section>
   <div class="wrap">
     <div class="sechead"><div class="num">01</div><div><h2>The capture.</h2></div></div>
-    <table>
+    <div class="tablewrap"><table>
       <thead><tr><th style="width:38%">Measure</th><th>Value</th></tr></thead>
       <tbody>
         <tr><td>Window</td><td>9.1 minutes of live tape, captured and stored</td></tr>
@@ -62,7 +62,7 @@
         <tr><td>Reconnects</td><td>0</td></tr>
         <tr><td>Account, key, order entry</td><td>None. Public market data only, read-only.</td></tr>
       </tbody>
-    </table>
+    </table></div>
     <div class="note"><strong>Which endpoints.</strong> The capture used the venues' market-data-only hosts, because their main API hosts are geo-blocked from the machine the system runs on. The feeds are the same public trade and order-book streams, served from a different hostname. That is stated here because a reader reproducing the numbers will meet the same block.</div>
   </div>
 </section>
@@ -71,13 +71,13 @@
   <div class="wrap">
     <div class="sechead"><div class="num">02</div><div><h2>Parents reconstructed: 43.</h2></div></div>
     <p class="muted" style="max-width:66ch">From 18,184 child orders, the reconstruction found 43 runs that fit the parent model: one side, similar clips, a bounded price band, a working cadence. Two of them:</p>
-    <table>
+    <div class="tablewrap"><table>
       <thead><tr><th>Parent</th><th>Children</th><th>Prints</th><th>Duration</th><th>Notional</th></tr></thead>
       <tbody>
         <tr><td>Largest by notional: Bybit SOLUSDT sell</td><td>5</td><td>14</td><td>233 ms</td><td>96,123 USD</td></tr>
         <tr><td>Largest by child count: Bybit BTCUSDT sell</td><td>19</td><td>&mdash;</td><td>2,955 ms</td><td>41,837 USD</td></tr>
       </tbody>
-    </table>
+    </table></div>
     <p>Size cohesion across all 43 parents: best 0.263, with most between 0.06 and 0.20. Cohesion is a 0 to 1 score for how tightly the child sizes cluster around one clip size; 1.0 means every child was the same size.</p>
     <p>That number is the honest reason this window produced no whale. A large order worked at a steady clip produces children of near-identical size, and cohesion near 1.0. Nothing in these 9.1 minutes looked like that. The parents found are bursts of similar-looking flow, not one desk working a single clip for minutes on end.</p>
   </div>
@@ -86,7 +86,7 @@
 <section>
   <div class="wrap">
     <div class="sechead"><div class="num">03</div><div><h2>Follower detection on the eight largest parents.</h2></div></div>
-    <table>
+    <div class="tablewrap"><table>
       <thead><tr><th style="width:34%">Measure</th><th>Result</th></tr></thead>
       <tbody>
         <tr><td>Parents tested</td><td>8, the largest by notional</td></tr>
@@ -96,7 +96,7 @@
         <tr><td>Confidence</td><td>0.00 to 0.07</td></tr>
         <tr><td>Reproducing clusters found</td><td>0</td></tr>
       </tbody>
-    </table>
+    </table></div>
     <p>The best-looking case was the largest parent, the Bybit SOLUSDT sell. Its best candidate reproduced 0.20 of the children, against a same-tape baseline of 0.04, with a p-value of 1.0. In plain terms: something on that tape matched one child in five at some offset, and the same tape produces that much overlap by chance at other offsets. It is not a follower.</p>
     <p>A p-value near 1.0 is not a broken test. It means the observed match is no better than what the pool of candidate clusters achieves when its timestamps are moved to offsets unrelated to the parent. That is exactly what a false positive looks like when the null is built from the same tape rather than from zero.</p>
   </div>
@@ -106,7 +106,7 @@
   <div class="wrap">
     <div class="sechead"><div class="num">04</div><div><h2>What the detector would have caught.</h2></div></div>
     <p class="muted" style="max-width:68ch">A negative result only means something if the test could have produced a positive one. So a synthetic copier was injected into the same recording, at the size of the largest parent, reproducing a known share of its children at an 8 ms lag, and the detector was run again.</p>
-    <table>
+    <div class="tablewrap"><table>
       <thead><tr><th>Reproduction injected</th><th>Detected</th></tr></thead>
       <tbody>
         <tr><td>100% of children</td><td>2 of 2 trials</td></tr>
@@ -114,7 +114,7 @@
         <tr><td>50%</td><td>1 of 2 trials</td></tr>
         <tr><td>30%</td><td>0 of 2 trials</td></tr>
       </tbody>
-    </table>
+    </table></div>
     <div class="warnbox">
       <div class="k">Synthetic, and labelled as such</div>
       This is a sensitivity test of the detector, not a market finding. The copier is constructed, not observed. It says how much of a parent a follower would have to reproduce, at this parent size and this tape density, before GHOST reports one: roughly half or more. Below that, this window could not tell.
@@ -132,14 +132,14 @@
     <p>It does not guess. A missing required column, an invalid side, a zero price or size, or a single timestamp repeated across every execution each rejects the file with the row number, and nothing is analysed. Where a parent id column is absent, parents are reconstructed instead, and the report says which route each parent took. Warnings are reported rather than worked around: no parent-id column, partial parent coverage, timestamps too coarse for sub-second work.</p>
     <h3 style="margin:30px 0 10px">Worked example</h3>
     <p>Synthetic, and labelled as synthetic in the filename, the header and the body: 220 executions, three declared parents, 59.5 s, finest timestamp gap 0.65 ms. A copier was planted at 8 ms behind Parent A, reproducing 75% of its children.</p>
-    <table>
+    <div class="tablewrap"><table>
       <thead><tr><th>Parent</th><th>Match rate</th><th>Baseline</th><th>p-value</th><th>Median lag</th><th>Verdict</th></tr></thead>
       <tbody>
         <tr><td>A: 60 children, 1,354,189 USD, cohesion 0.917, copier planted at 8 ms</td><td>0.750</td><td>0.044</td><td>0.0</td><td>8.0 ms, IQR 0.0</td><td>Follower found. Confidence 1.0, 60% of the parent taken.</td></tr>
         <tr><td>B: 40 children, 450,076 USD, cohesion 1.0, no copier</td><td>0.025</td><td>0.006</td><td>0.8</td><td>not established</td><td>Not found, correctly.</td></tr>
         <tr><td>C: 120 children, 409,591 USD, cohesion 0.05, unrelated flow</td><td>0.05</td><td>0.15</td><td>0.97</td><td>not established</td><td>Not found, correctly.</td></tr>
       </tbody>
-    </table>
+    </table></div>
     <p>Six tests across three parents and two channels, 337 candidate echoes considered, five rejected as chance. On Parent A the <code>own_fills</code> channel found nothing, which is the right answer: the copier is outside the client's own orders, so only the tape channel can see it.</p>
   </div>
 </section>

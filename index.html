@@ -134,7 +134,7 @@
   <div class="wrap">
     <div class="sechead"><div class="num">03</div><div><h2>What is built, and what is not.</h2></div></div>
     <p class="muted" style="max-width:64ch">A buyer should be able to see the state of the system without a call. This table is the state as of 6 December 2026. It will change, and when it does the table changes with it.</p>
-    <table>
+    <div class="tablewrap"><table>
       <thead><tr><th style="width:44%">Component</th><th style="width:18%">Status</th><th>Detail</th></tr></thead>
       <tbody>
         <tr><td>Public market data capture</td><td><span class="tag tag-live">Measured</span></td><td>6 streams, Binance and Bybit spot, BTC/ETH/SOL. First capture: 9.1 minutes, 63,529 prints, zero feed errors, zero reconnects. Read-only public endpoints, no keys, no accounts.</td></tr>
@@ -148,7 +148,7 @@
         <tr><td>Alert path to a desk</td><td><span class="tag tag-none">Not built</span></td><td>The 60-second detect-to-human path is a design target, not a delivered feature. Nothing in this system places or cancels orders.</td></tr>
         <tr><td>SOC 2 Type II, ISO 27001, GDPR program</td><td><span class="tag tag-none">Not started</span></td><td>No certification exists. A paid institutional deployment would begin with these, and the timeline would be agreed before signature.</td></tr>
       </tbody>
-    </table>
+    </table></div>
     <div class="note"><strong>Read that table as the product.</strong> Everything above it describes the method and the intent. The table describes what a client would actually receive on the day they sign.</div>
   </div>
 </section>
