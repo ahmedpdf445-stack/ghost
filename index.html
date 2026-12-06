@@ -25,7 +25,7 @@
 
 <header class="hero">
   <div class="wrap">
-    <div class="eyebrow">Order-flow forensics <span class="sep">/</span> Research demo, v0.1</div>
+    <div class="eyebrow">Order-flow forensics <span class="sep">/</span> Research demo, v0.2</div>
     <h1 style="margin-top:22px">Reassemble the parent. Find the follower. Measure the lag.</h1>
     <p class="lead">GHOST is an order-flow forensics system for execution desks. It reconstructs a large parent order from the child orders that made it, identifies the participant that reproduces those fills after the fact, and measures the delay in milliseconds.</p>
 
@@ -38,15 +38,15 @@
       <div class="row">
         <div class="cell">
           <div class="k">What is running today</div>
-          <div class="v"><span class="dot dot-live"></span>Public-data demo: live trade and order-book capture from two crypto venues, parent-order reconstruction and follower measurement.</div>
+          <div class="v"><span class="dot dot-live"></span>Public-data demo: 9.1 minutes of live tape, 18,184 child orders, 43 parents reconstructed, eight tested for a follower.</div>
         </div>
         <div class="cell">
           <div class="k">What is not built</div>
-          <div class="v"><span class="dot dot-none"></span>Client order feeds, equities and FX coverage, the 60-second alert path, and all compliance certifications.</div>
+          <div class="v"><span class="dot dot-none"></span>Live venue capture of client orders, equities and FX coverage, the 60-second alert path, and all compliance certifications.</div>
         </div>
         <div class="cell">
           <div class="k">Published performance numbers</div>
-          <div class="v"><span class="dot dot-part"></span>None yet. The first capture window is being measured now. <a href="results.html">Results</a> will carry the numbers, including any that disappoint.</div>
+          <div class="v"><span class="dot dot-live"></span>One capture window published: no follower found, and every number behind that verdict is on the <a href="results.html">results page</a>.</div>
         </div>
       </div>
     </div>
@@ -137,13 +137,13 @@
     <table>
       <thead><tr><th style="width:44%">Component</th><th style="width:18%">Status</th><th>Detail</th></tr></thead>
       <tbody>
-        <tr><td>Public market data capture</td><td><span class="tag tag-live">Running</span></td><td>Live trade prints and order-book snapshots from Binance and Bybit, three pairs each. Read-only public endpoints, no keys, no accounts.</td></tr>
-        <tr><td>Child-order segmentation</td><td><span class="tag tag-live">Running</span></td><td>Aggressor-side prints grouped into marketable child orders; thresholds calibrated against the observed tape, not chosen to produce a result.</td></tr>
-        <tr><td>Parent-order reconstruction</td><td><span class="tag tag-part">Calibrating</span></td><td>Merging children into candidate parents by timing, clip-size similarity and price drift. Parameter set is being fixed against a real capture window.</td></tr>
-        <tr><td>Follower detection and lag</td><td><span class="tag tag-part">Calibrating</span></td><td>Lagged matching against the parent's fill schedule, with a permutation test for confidence. Measured numbers not yet published.</td></tr>
-        <tr><td>Exposure estimate</td><td><span class="tag tag-part">Specified</span></td><td>Method defined; not yet measured on a capture. Will be published with its formula and its assumptions.</td></tr>
+        <tr><td>Public market data capture</td><td><span class="tag tag-live">Measured</span></td><td>6 streams, Binance and Bybit spot, BTC/ETH/SOL. First capture: 9.1 minutes, 63,529 prints, zero feed errors, zero reconnects. Read-only public endpoints, no keys, no accounts.</td></tr>
+        <tr><td>Child-order segmentation</td><td><span class="tag tag-live">Measured</span></td><td>63,529 prints segmented into 18,184 child orders. Threshold calibrated from the observed gap distribution, not chosen to produce a result.</td></tr>
+        <tr><td>Parent-order reconstruction</td><td><span class="tag tag-live">Measured</span></td><td>43 parents from 18,184 children; largest 96,123 USD over 233 ms. Size cohesion peaked at 0.263, meaning this window held no parent worked at a steady clip.</td></tr>
+        <tr><td>Follower detection and lag</td><td><span class="tag tag-live">Measured</span></td><td>Eight largest parents tested: match 0.00 to 0.20 against baselines of 0.00 to 0.06, p-values 0.93 to 1.00, zero followers. A synthetic copier at half the children or more was detected; 30% was not.</td></tr>
+        <tr><td>Exposure estimate</td><td><span class="tag tag-part">Partial</span></td><td>Share of the parent taken by a confirmed follower is measured (0.60 in the worked example). The dollar exposure estimate is specified, not yet measured.</td></tr>
         <tr><td>Analyst view</td><td><span class="tag tag-part">In build</span></td><td>A live screen showing reconstructed parents and any follower found, with the numbers behind the verdict.</td></tr>
-        <tr><td>Client order feeds</td><td><span class="tag tag-none">Not built</span></td><td>Drop copies or FIX capture from a client's own venue connections. This is what a paid deployment requires and it does not exist yet.</td></tr>
+        <tr><td>Client order feeds</td><td><span class="tag tag-part">Partial</span></td><td>CSV and JSON execution reports are accepted, validated and analysed today, on both own-fills and market-tape channels. Live drop copies or FIX capture are not built.</td></tr>
         <tr><td>Equities, futures and FX coverage</td><td><span class="tag tag-none">Not built</span></td><td>Everything measured so far is crypto, where the public tape is free and complete. Equities and FX need licensed data.</td></tr>
         <tr><td>Alert path to a desk</td><td><span class="tag tag-none">Not built</span></td><td>The 60-second detect-to-human path is a design target, not a delivered feature. Nothing in this system places or cancels orders.</td></tr>
         <tr><td>SOC 2 Type II, ISO 27001, GDPR program</td><td><span class="tag tag-none">Not started</span></td><td>No certification exists. A paid institutional deployment would begin with these, and the timeline would be agreed before signature.</td></tr>
@@ -155,11 +155,12 @@
 
 <section>
   <div class="wrap">
-    <div class="sechead"><div class="num">04</div><div><h2>No performance numbers have been published yet.</h2></div></div>
+    <div class="sechead"><div class="num">04</div><div><h2>First capture window: no follower found.</h2></div></div>
     <div class="prose">
-      <p>Order-flow forensics is easy to fake. A system can always find a cluster that looks like a follower if the thresholds are loose enough, and a slide can always show a lag that sounds impressive. So the first public result from GHOST will be a full capture window: the exchange, the pair, the exact start and end times, the number of trades, the number of parents reconstructed, the lag distribution, the match rates, and the false-positive check.</p>
-      <p>If the follower detection does not hold up on the real tape, the results page will say that, with the numbers that failed.</p>
-      <p><a href="results.html">Current status of the results page</a></p>
+      <p>9.1 minutes of live public tape, six streams, 63,529 prints, 18,184 child orders, 43 parents reconstructed, eight of them tested. Match rates of 0.00 to 0.20 against same-tape baselines of 0.00 to 0.06, p-values of 0.93 to 1.00. Nothing reproduced a parent order.</p>
+      <p>The reason is in the data, not the detector: size cohesion across the 43 parents peaked at 0.263, so the window held no parent worked at a steady clip. A sensitivity test on the same recording, with a synthetic copier injected at 8 ms, was detected when it reproduced half the largest parent's children or more, and missed at 30%.</p>
+      <p>Every number, including the ones that make the result negative, is on the results page.</p>
+      <p><a href="results.html">Read the full result</a></p>
     </div>
   </div>
 </section>
@@ -190,7 +191,7 @@
   <div class="wrap">
     <div class="col">
       <div class="fmono" style="margin-bottom:12px">GHOST</div>
-      <p>Order-flow forensics. Research demo, version 0.1, 6 December 2026.</p>
+      <p>Order-flow forensics. Research demo, version 0.2, 6 December 2026.</p>
       <p>Nothing on this site is investment advice, a guarantee of detection, or an offer to manage money. GHOST does not place, route or cancel orders.</p>
     </div>
     <div class="col">

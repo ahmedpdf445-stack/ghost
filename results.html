@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Results - GHOST</title>
-<meta name="description" content="Measured results from the GHOST public-data demo. No numbers published yet; this page states exactly what will be published.">
+<meta name="description" content="First GHOST capture window: 63,529 prints, 18,184 child orders, 43 parents reconstructed, eight tested for a follower. No follower found. Every number published.">
 <link rel="stylesheet" href="assets/style.css">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%230a0b0d'/%3E%3Crect x='4' y='4' width='8' height='8' fill='none' stroke='%236fe3c4'/%3E%3Crect x='6.5' y='6.5' width='3' height='3' fill='%236fe3c4'/%3E%3C/svg%3E">
 </head>
@@ -24,22 +24,22 @@
 
 <header class="hero" style="padding:80px 0 56px">
   <div class="wrap">
-    <div class="eyebrow">Measured results <span class="sep">/</span> Public-data demo</div>
-    <h1 style="margin-top:20px;max-width:24ch">No numbers are published yet. Here is what will be.</h1>
-    <p class="lead" style="margin-top:24px">The first capture window is running now. Until it is complete and analysed, this page carries no performance figures at all, because a figure invented now would make every later number worthless.</p>
+    <div class="eyebrow">Measured results <span class="sep">/</span> Capture window 1 <span class="sep">/</span> 6 December 2026</div>
+    <h1 style="margin-top:20px;max-width:26ch">The first capture window found no follower. Here is every number.</h1>
+    <p class="lead" style="margin-top:24px">9.1 minutes of live public tape across six streams. 63,529 trade prints, 18,184 child orders, 43 parent orders reconstructed, eight of them tested for a follower. Nothing reproduced a parent order. This page publishes the result, the reason it came out negative, and the sensitivity test that says what the detector could have caught.</p>
     <div class="status">
       <div class="row">
         <div class="cell">
           <div class="k">Capture</div>
-          <div class="v"><span class="dot dot-live"></span>Live public tape, two venues, three pairs.</div>
+          <div class="v"><span class="dot dot-live"></span>Complete. 9.1 minutes, six streams, zero feed errors.</div>
         </div>
         <div class="cell">
           <div class="k">Analysis</div>
-          <div class="v"><span class="dot dot-part"></span>Reconstruction and follower detection in calibration.</div>
+          <div class="v"><span class="dot dot-live"></span>Complete. 43 parents reconstructed, eight tested.</div>
         </div>
         <div class="cell">
-          <div class="k">Publication</div>
-          <div class="v"><span class="dot dot-none"></span>Pending. This page changes when the numbers exist.</div>
+          <div class="k">Verdict</div>
+          <div class="v"><span class="dot dot-part"></span>No follower found in this window, for a stated reason.</div>
         </div>
       </div>
     </div>
@@ -48,37 +48,123 @@
 
 <section>
   <div class="wrap">
-    <div class="sechead"><div class="num">01</div><div><h2>What will be published, field by field.</h2></div></div>
-    <p class="muted" style="max-width:66ch">Every one of these comes out of a stored capture and a frozen parameter set, so a reader can recompute it. Fields that come back empty will be shown as empty.</p>
+    <div class="sechead"><div class="num">01</div><div><h2>The capture.</h2></div></div>
     <table>
-      <thead><tr><th style="width:34%">Measure</th><th style="width:16%">Status</th><th>What it will say</th></tr></thead>
+      <thead><tr><th style="width:38%">Measure</th><th>Value</th></tr></thead>
       <tbody>
-        <tr><td>Capture window</td><td><span class="tag tag-part">Pending</span></td><td>Venue, pair, exact start and end timestamps, duration, total trades captured per stream.</td></tr>
-        <tr><td>Segmentation parameters</td><td><span class="tag tag-part">Pending</span></td><td>The burst threshold and the observed gap distribution it was set from.</td></tr>
-        <tr><td>Parents reconstructed</td><td><span class="tag tag-part">Pending</span></td><td>Count, size distribution, child counts, and the count at neighbouring parameter settings so the sensitivity is visible.</td></tr>
-        <tr><td>Largest reconstructed parent</td><td><span class="tag tag-part">Pending</span></td><td>One worked example with its child count, notional, VWAP, time window and the tape it was rebuilt from.</td></tr>
-        <tr><td>Follower candidates tested</td><td><span class="tag tag-part">Pending</span></td><td>How many clusters were tested and how many were rejected, with the reason for each rejection.</td></tr>
-        <tr><td>Lag distribution</td><td><span class="tag tag-part">Pending</span></td><td>Median, 10th and 90th percentile of measured lag, in milliseconds, with the timestamp resolution stated.</td></tr>
-        <tr><td>Match rate and significance</td><td><span class="tag tag-part">Pending</span></td><td>Match rates for confirmed candidates, and the permutation-test p-value for each.</td></tr>
-        <tr><td>False-positive check</td><td><span class="tag tag-part">Pending</span></td><td>The same detector run on shifted timestamps, to show what it reports when there is nothing to find.</td></tr>
-        <tr><td>Exposure estimate</td><td><span class="tag tag-part">Pending</span></td><td>The estimate with its formula, horizon and assumptions, or a statement that it could not be computed and why.</td></tr>
+        <tr><td>Window</td><td>9.1 minutes of live tape, captured and stored</td></tr>
+        <tr><td>Venues</td><td>Binance and Bybit, spot</td></tr>
+        <tr><td>Pairs</td><td>BTCUSDT, ETHUSDT, SOLUSDT on each venue</td></tr>
+        <tr><td>Streams</td><td>6</td></tr>
+        <tr><td>Trade prints</td><td>63,529</td></tr>
+        <tr><td>Child orders after segmentation</td><td>18,184</td></tr>
+        <tr><td>Feed errors</td><td>0</td></tr>
+        <tr><td>Reconnects</td><td>0</td></tr>
+        <tr><td>Account, key, order entry</td><td>None. Public market data only, read-only.</td></tr>
       </tbody>
     </table>
+    <div class="note"><strong>Which endpoints.</strong> The capture used the venues' market-data-only hosts, because their main API hosts are geo-blocked from the machine the system runs on. The feeds are the same public trade and order-book streams, served from a different hostname. That is stated here because a reader reproducing the numbers will meet the same block.</div>
   </div>
 </section>
 
 <section>
   <div class="wrap">
-    <div class="sechead"><div class="num">02</div><div><h2>The commitment.</h2></div></div>
+    <div class="sechead"><div class="num">02</div><div><h2>Parents reconstructed: 43.</h2></div></div>
+    <p class="muted" style="max-width:66ch">From 18,184 child orders, the reconstruction found 43 runs that fit the parent model: one side, similar clips, a bounded price band, a working cadence. Two of them:</p>
+    <table>
+      <thead><tr><th>Parent</th><th>Children</th><th>Prints</th><th>Duration</th><th>Notional</th></tr></thead>
+      <tbody>
+        <tr><td>Largest by notional: Bybit SOLUSDT sell</td><td>5</td><td>14</td><td>233 ms</td><td>96,123 USD</td></tr>
+        <tr><td>Largest by child count: Bybit BTCUSDT sell</td><td>19</td><td>19</td><td>2,955 ms</td><td>41,837 USD</td></tr>
+      </tbody>
+    </table>
+    <p>Size cohesion across all 43 parents: best 0.263, with most between 0.06 and 0.20. Cohesion is a 0 to 1 score for how tightly the child sizes cluster around one clip size; 1.0 means every child was the same size.</p>
+    <p>That number is the honest reason this window produced no whale. A large order worked at a steady clip produces children of near-identical size, and cohesion near 1.0. Nothing in these 9.1 minutes looked like that. The parents found are bursts of similar-looking flow, not one desk working a single clip for minutes on end.</p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="sechead"><div class="num">03</div><div><h2>Follower detection on the eight largest parents.</h2></div></div>
+    <table>
+      <thead><tr><th style="width:34%">Measure</th><th>Result</th></tr></thead>
+      <tbody>
+        <tr><td>Parents tested</td><td>8, the largest by notional</td></tr>
+        <tr><td>Match rate</td><td>0.00 to 0.20</td></tr>
+        <tr><td>Same-tape baseline</td><td>0.00 to 0.06</td></tr>
+        <tr><td>Permutation p-value</td><td>0.93 to 1.00</td></tr>
+        <tr><td>Confidence</td><td>0.00 to 0.07</td></tr>
+        <tr><td>Reproducing clusters found</td><td>0</td></tr>
+      </tbody>
+    </table>
+    <p>The best-looking case was the largest parent, the Bybit SOLUSDT sell. Its best candidate reproduced 0.20 of the children, against a same-tape baseline of 0.04, with a p-value of 1.0. In plain terms: something on that tape matched one child in five at some offset, and the same tape produces that much overlap by chance at other offsets. It is not a follower.</p>
+    <p>A p-value near 1.0 is not a broken test. It means the observed match is no better than what the pool of candidate clusters achieves when its timestamps are moved to offsets unrelated to the parent. That is exactly what a false positive looks like when the null is built from the same tape rather than from zero.</p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="sechead"><div class="num">04</div><div><h2>What the detector would have caught.</h2></div></div>
+    <p class="muted" style="max-width:68ch">A negative result only means something if the test could have produced a positive one. So a synthetic copier was injected into the same recording, at the size of the largest parent, reproducing a known share of its children at an 8 ms lag, and the detector was run again.</p>
+    <table>
+      <thead><tr><th>Reproduction injected</th><th>Detected</th></tr></thead>
+      <tbody>
+        <tr><td>100% of children</td><td>2 of 2 trials</td></tr>
+        <tr><td>70%</td><td>2 of 2 trials</td></tr>
+        <tr><td>50%</td><td>1 of 2 trials</td></tr>
+        <tr><td>30%</td><td>0 of 2 trials</td></tr>
+      </tbody>
+    </table>
+    <div class="warnbox">
+      <div class="k">Synthetic, and labelled as such</div>
+      This is a sensitivity test of the detector, not a market finding. The copier is constructed, not observed. It says how much of a parent a follower would have to reproduce, at this parent size and this tape density, before GHOST reports one: roughly half or more. Below that, this window could not tell.
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="sechead"><div class="num">05</div><div><h2>Bring your own fills.</h2></div></div>
+    <p class="muted" style="max-width:68ch">The same pipeline runs on a client's own execution reports, which is the version a desk would actually test. This part is built and was run end to end.</p>
+    <h3 style="margin:30px 0 10px">What it accepts</h3>
+    <p>CSV or JSON execution reports. Required per execution: order id, timestamp, side, price, size, venue, symbol. Parent order id is optional; column aliases are recognised. Every parent is then tested on two channels: <code>own_fills</code>, where the client's other orders are the candidate pool, and <code>market_tape</code>, where the public tape covering the same window is the pool.</p>
+    <h3 style="margin:30px 0 10px">What it refuses</h3>
+    <p>It does not guess. A missing required column, an invalid side, a zero price or size, or a single timestamp repeated across every execution each rejects the file with the row number, and nothing is analysed. Where a parent id column is absent, parents are reconstructed instead, and the report says which route each parent took. Warnings are reported rather than worked around: no parent-id column, partial parent coverage, timestamps too coarse for sub-second work.</p>
+    <h3 style="margin:30px 0 10px">Worked example</h3>
+    <p>Synthetic, and labelled as synthetic in the filename, the header and the body: 220 executions, three declared parents, 59.5 s, finest timestamp gap 0.65 ms. A copier was planted at 8 ms behind Parent A, reproducing 75% of its children.</p>
+    <table>
+      <thead><tr><th>Parent</th><th>Match rate</th><th>Baseline</th><th>p-value</th><th>Median lag</th><th>Verdict</th></tr></thead>
+      <tbody>
+        <tr><td>A: 60 children, 1,354,189 USD, cohesion 0.917, copier planted at 8 ms</td><td>0.750</td><td>0.044</td><td>0.0</td><td>8.0 ms, IQR 0.0</td><td>Follower found. Confidence 1.0, 60% of the parent taken.</td></tr>
+        <tr><td>B: 40 children, 450,076 USD, cohesion 1.0, no copier</td><td>0.025</td><td>0.006</td><td>0.8</td><td>not established</td><td>Not found, correctly.</td></tr>
+        <tr><td>C: 120 children, 409,591 USD, cohesion 0.05, unrelated flow</td><td>0.05</td><td>0.15</td><td>0.97</td><td>not established</td><td>Not found, correctly.</td></tr>
+      </tbody>
+    </table>
+    <p>Six tests across three parents and two channels, 337 candidate echoes considered, five rejected as chance. On Parent A the <code>own_fills</code> channel found nothing, which is the right answer: the copier is outside the client's own orders, so only the tape channel can see it.</p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="sechead"><div class="num">06</div><div><h2>What this does not prove.</h2></div></div>
     <div class="prose">
-      <p>If the follower detection does not hold up on real data, this page will say so, with the numbers that failed. That is a harder commitment than it sounds: it is much easier to widen a threshold until something appears.</p>
-      <p>Three rules govern what appears here:</p>
       <ul>
-        <li>Every number comes from a stored capture, with the window and parameter set attached.</li>
-        <li>No estimate is presented as a measurement. Model-dependent figures are labelled as such.</li>
-        <li>A negative result is published with the same prominence as a positive one.</li>
+        <li><strong>No follower in this window is not no follower.</strong> The test needs a parent with enough children and a candidate pool dense enough to distinguish a follower from coincidence. At this parent size, a copier reproducing less than about half the children would not have been detected.</li>
+        <li><strong>The window is 9.1 minutes of one regime.</strong> It is a sample, not a survey. Longer captures across volatility conditions are the next test.</li>
+        <li><strong>On the tape channel the follower stays anonymous.</strong> It is a cluster of public executions. GHOST cannot name it and does not try.</li>
+        <li><strong>The tape channel needs a capture covering the same window as the fills.</strong> Without it, only the own-fills channel runs, and that channel cannot see an external copier.</li>
+        <li><strong>Cohesion is the binding constraint here.</strong> With no equal-clip parent in the window, the reconstruction had nothing whale-shaped to work with.</li>
       </ul>
-      <p>Until then, the honest state of this page is the one above: nothing measured, everything named.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="sechead"><div class="num">07</div><div><h2>What runs next.</h2></div></div>
+    <div class="prose">
+      <p>Three things, in order. A longer capture, hours rather than minutes, across a volatile session, to find parent orders with high cohesion. A repeat of the sensitivity test at those parent sizes, since detection power depends on child count. Then the same numbers on a desk's own execution reports, which is where a buyer's questions actually start.</p>
+      <p>Each result will be published here in the same form, including the ones that fail. This page is versioned with the site; the changelog is in the <a href="docs.html#changelog">documentation</a>.</p>
     </div>
   </div>
 </section>
@@ -87,10 +173,10 @@
   <div class="wrap">
     <div class="inner">
       <div>
-        <h2>Want to see it run before the numbers land?</h2>
-        <p>The demo can be shown live on a call, on the tape as it arrives. What it shows is what it shows.</p>
+        <h2>Bring your own execution report.</h2>
+        <p>A sample of your fills, under NDA, is enough to run the pipeline and show you what it finds on your own flow, including nothing.</p>
       </div>
-      <a class="btn btn-primary" href="mailto:ahmedpdf445@gmail.com?subject=GHOST%20live%20demo">Request a live demo</a>
+      <a class="btn btn-primary" href="mailto:ahmedpdf445@gmail.com?subject=GHOST%20bring%20your%20own%20fills">Request a briefing</a>
     </div>
   </div>
 </div>
@@ -99,7 +185,7 @@
   <div class="wrap">
     <div class="col">
       <div class="fmono" style="margin-bottom:12px">GHOST</div>
-      <p>Order-flow forensics. Research demo, version 0.1, 6 December 2026.</p>
+      <p>Order-flow forensics. Research demo, version 0.2, 6 December 2026.</p>
       <p>Nothing on this site is investment advice, a guarantee of detection, or an offer to manage money.</p>
     </div>
     <div class="col">

@@ -4,7 +4,7 @@ Static site: overview, technical documentation, results and commercial terms.
 
 - `index.html` - overview and current status
 - `docs.html` - technical documentation (method, confidence, limitations, trial)
-- `results.html` - measured results; empty until the first capture window is analysed
+- `results.html` - measured results from the first capture window (published 6 Dec 2026: no follower found)
 - `sales.html` - what a deployment includes, pilot structure, proposed price
 - `assets/style.css` - all styling, no external dependencies, no trackers, no fonts loaded from third parties
 

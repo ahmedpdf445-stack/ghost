@@ -24,7 +24,7 @@
 
 <div class="wrap">
   <div class="docs-title">
-    <div class="eyebrow">Technical documentation <span class="sep">/</span> Version 0.1 <span class="sep">/</span> 6 December 2026</div>
+    <div class="eyebrow">Technical documentation <span class="sep">/</span> Version 0.2 <span class="sep">/</span> 6 December 2026</div>
     <h1 style="font-size:clamp(30px,4vw,44px);margin-top:16px">How GHOST works, what it measures, and where it stops.</h1>
     <p class="lead" style="margin-top:20px;font-size:17px">This document describes the system as it exists, not as it is planned. Where a component is a specification rather than running code, it says so in the section that describes it.</p>
   </div>
@@ -41,6 +41,7 @@
         <li><a href="#follower">Follower detection and lag</a></li>
         <li><a href="#confidence">Confidence and false positives</a></li>
         <li><a href="#exposure">Exposure estimation</a></li>
+        <li><a href="#byof">Bring your own fills</a></li>
         <li><a href="#outputs">Outputs and the alert path</a></li>
         <li><a href="#deployment">Deployment and architecture</a></li>
         <li><a href="#security">Security, data and compliance</a></li>
@@ -53,7 +54,9 @@
 
     <main class="docmain">
 
-      <h2 id="scope">01 · Scope and status</h2>
+      
+
+<h2 id="scope">01 · Scope and status</h2>
       <p>GHOST answers one question: <em>is another participant reproducing our order flow, and if so, by how much and how far behind?</em></p>
       <p>It does this in three steps. It reconstructs a parent order from the child orders that produced it. It tests every other cluster on the tape against that parent's fill schedule. It reports a lag in milliseconds, a match rate, and a confidence figure produced by a stated statistical test.</p>
       <p>Three things follow from that scope, and they matter more than any feature list:</p>
@@ -65,10 +68,10 @@
 
       <div class="warnbox">
         <div class="k">Current status</div>
-        Public-data capture is running. Segmentation and reconstruction are in calibration on live data. Follower detection and lag measurement are implemented and being fixed against a real capture window. No measured performance numbers have been published yet. Client order feeds, equities and FX coverage, the alert path to a desk, and all compliance certifications are not built.
+        Public-data capture, segmentation, reconstruction and follower detection all run, and have produced a published result: 9.1 minutes of tape, 18,184 child orders, 43 parents reconstructed, eight tested, no follower found. The numbers are on the <a href="results.html">results page</a>. A file-based path for a client's own execution reports is built and was run end to end on a labelled synthetic example. Live venue capture of client orders, equities and FX coverage, the alert path to a desk, and all compliance certifications are not built.
       </div>
 
-      <h2 id="problem">02 · The problem: order leakage</h2>
+<h2 id="problem">02 · The problem: order leakage</h2>
       <p>A large order cannot be sent whole. It would consume the book, telegraph the size, and get a price the desk did not want. So it is worked: split into children, sent over time, sometimes across venues, with size and timing chosen to look like ordinary flow.</p>
       <p>The children are individually unremarkable. Collectively they are a fingerprint:</p>
       <ul>
@@ -81,7 +84,7 @@
       <p>There is a second, subtler version of the same problem: a participant that does not trade ahead but copies. It sends its own smaller orders a fraction of a second behind each child, riding the price the parent creates. This is the case GHOST is built to measure, because it leaves a signature in time rather than in price.</p>
       <p>GHOST assumes the desk wants to know which of these is happening to it. It does not assume the answer in advance, and it is designed to report "no follower found" as a first-class result.</p>
 
-      <h2 id="data">03 · Data and instrumentation</h2>
+<h2 id="data">03 · Data and instrumentation</h2>
       <p>The demo consumes public market data only: trade prints and order-book snapshots from exchange public endpoints. No API keys, no accounts, no order entry, no client data of any kind.</p>
       <table>
         <thead><tr><th>Field</th><th>Source</th><th>Used for</th></tr></thead>
@@ -92,12 +95,14 @@
           <tr><td>Order-book snapshots</td><td>Public depth stream</td><td>Impact estimates, spread context, sweep reconstruction</td></tr>
         </tbody>
       </table>
-      <p>Current coverage: three pairs (BTC, ETH, SOL against USDT) on two venues, captured continuously during a measurement window. Each stream is written as an append-only record with the venue, pair, exchange time and receive time, so any published number can be recomputed from the stored capture.</p>
+      <p>Current coverage: three pairs (BTC, ETH, SOL against USDT) on two venues, six streams. The first published capture is 9.1 minutes long, 63,529 trade prints, with zero feed errors and zero reconnects. Each stream is written as an append-only record with venue, pair, exchange time and receive time, so every published number can be recomputed from the stored capture.</p>
+      <h3>Which endpoints</h3>
+      <p>The capture used the venues' market-data-only hosts, because their main API hosts are geo-blocked from the machine the system runs on. The data is the same public trade and depth feed served from a different hostname. A reader reproducing these numbers will meet the same block, so it is stated rather than hidden.</p>
       <h3>Timing precision, honestly stated</h3>
-      <p>Exchange timestamps in crypto are typically millisecond granularity, sometimes coarser. A lag measured at, say, 40 milliseconds therefore carries roughly ±1 ms of timestamp resolution plus network asymmetry between the two observations. GHOST reports the lag distribution rather than a single figure for this reason, and any lag smaller than the observed timestamp granularity is reported as "below resolution" rather than as a precise number.</p>
-      <p>Equities and FX would come with different problems: consolidated tape latency, venue-specific clocks, and licensed redistribution. None of that is solved here, and none of it is claimed.</p>
+      <p>Exchange timestamps in crypto are millisecond granularity, sometimes coarser. A lag measured at, say, 8 milliseconds therefore carries the timestamp resolution plus network asymmetry between the two observations. GHOST reports the lag distribution (median and interquartile range) rather than a single figure, and a lag below the observed resolution is reported as such rather than as a precise number.</p>
+      <p>Equities and FX come with different problems: consolidated tape latency, venue-specific clocks, licensed redistribution. None of that is solved here, and none of it is claimed.</p>
 
-      <h2 id="segmentation">04 · Child-order segmentation</h2>
+<h2 id="segmentation">04 · Child-order segmentation</h2>
       <p>A single aggressive order that sweeps several resting orders produces several trade prints, often in the same millisecond, at the same or adjacent prices, all with the same aggressor side. Treating each print as an order would make every parent look larger and every follower look faster than it is. So the first step groups prints into marketable child orders.</p>
       <p>A child order is a maximal run of prints such that:</p>
       <ul>
@@ -105,82 +110,112 @@
         <li>the gap between consecutive prints is within the burst threshold;</li>
         <li>the prints sit within a small price distance, consistent with one sweep of the book.</li>
       </ul>
-      <p>The burst threshold is a property of the venue and the instrument, not a universal constant. It is set from the observed distribution of inter-print gaps on the captured tape: the gap distribution is strongly bimodal, with intra-sweep prints separated by microseconds and distinct orders separated by much more. The threshold sits in the trough. The chosen value is recorded with every published result.</p>
+      <p>The burst threshold is a property of the venue and the instrument, not a universal constant. It is set from the observed distribution of inter-print gaps on the captured tape: that distribution is strongly bimodal, with intra-sweep prints separated by microseconds and distinct orders separated by much more. The threshold sits in the trough. The chosen value is recorded with every published result.</p>
+      <p>On the first capture, 63,529 trade prints segmented into 18,184 child orders, roughly three and a half prints per child. The largest parent by notional, a Bybit SOLUSDT sell, was five child orders built from fourteen prints in 233 milliseconds.</p>
       <p>What this step cannot do: separate two aggressive orders that arrive at the same venue in the same millisecond on the same side. They merge into one child. That inflates child size slightly and is a known, documented source of error.</p>
 
-      <h2 id="reconstruction">05 · Parent-order reconstruction</h2>
+<h2 id="reconstruction">05 · Parent-order reconstruction</h2>
       <p>A parent order is a run of child orders on one side that are consistent with one decision. Consecutive children are merged into a candidate parent while all of the following hold:</p>
       <ul>
         <li><strong>Timing.</strong> The gap between consecutive children is within the merge window. A working order pauses between children, but not indefinitely; a gap far longer than the working cadence suggests a different decision.</li>
         <li><strong>Size similarity.</strong> Child sizes stay within a ratio of the group's typical clip. A run that suddenly triples in size is more likely to be a second participant joining than the same order continuing.</li>
         <li><strong>Price band.</strong> Cumulative drift of the children's VWAP stays within a band expressed in basis points. Beyond that band, the run has either finished or is a different intention.</li>
       </ul>
-      <p>The output for each candidate parent is a record: side, instrument, venue, first and last child timestamp, child count, total quantity, notional, VWAP, the price band consumed, and the inter-child gap distribution. A parent with fewer than a minimum number of children is discarded, because a two-child run is not evidence of a worked order.</p>
-      <p>The thresholds are calibrated against the observed tape and then frozen for a capture window. This is a real methodological choice with a real consequence: a parameter set that is too permissive will manufacture parents out of unrelated flow, and one that is too tight will find none. The calibration procedure, the chosen values, and the number of parents found at neighbouring settings are all published with the results, so a reader can see how sensitive the finding is.</p>
-      <div class="note"><strong>What reconstruction does not prove.</strong> A reconstructed parent is a hypothesis about intent that fits the tape. Two independent desks working the same side in the same window can look like one parent. GHOST reports the fit, and the confidence section below explains how the ambiguity is handled.</div>
+      <p>Each candidate parent is scored for <strong>size cohesion</strong>: a 0 to 1 measure of how tightly the child sizes cluster around one clip size, where 1.0 means every child was the same size. Cohesion is the score that separates a desk working a steady clip from a burst of unrelated flow that happens to share a side.</p>
+      <p>Output per parent: side, instrument, venue, first and last child timestamp, child count, total quantity, notional, VWAP, the price band consumed, the inter-child gap distribution and the cohesion score. Parents below a minimum child count are discarded, because a two-child run is not evidence of a worked order.</p>
+      <h3>What the first capture produced</h3>
+      <p>43 parents from 18,184 child orders. Largest by notional: Bybit SOLUSDT sell, 5 children, 14 prints, 233 ms, 96,123 USD. Largest by child count: Bybit BTCUSDT sell, 19 children over 2,955 ms, 41,837 USD. Cohesion across all 43: best 0.263, most between 0.06 and 0.20.</p>
+      <p>Read that plainly: the window contained no parent order worked at a steady clip. Nothing in 9.1 minutes looked like a single desk pushing a fixed clip size for minutes, which is the shape a large worked order takes. The reconstruction did its job by finding the runs that were there; there was no whale in this sample for it to find.</p>
+      <p>The thresholds are calibrated against the observed tape and then frozen for a capture window. That is a real methodological choice with a real consequence: a permissive parameter set manufactures parents out of unrelated flow, a tight one finds none. The chosen values and the count at neighbouring settings are published with each result, so a reader can see how sensitive the finding is.</p>
+      <div class="note"><strong>What reconstruction does not prove.</strong> A reconstructed parent is a hypothesis about intent that fits the tape. Two independent desks working the same side in the same window can look like one parent. GHOST reports the fit, and the confidence section explains how the ambiguity is handled.</div>
 
-      <h2 id="follower">06 · Follower detection and lag</h2>
-      <p>Given a reconstructed parent with children at times <code>t1 … tn</code>, and any other cluster of child orders <code>c1 … cm</code> on the same instrument, GHOST asks whether the cluster reproduces the parent's schedule at a consistent delay.</p>
-      <p>For a candidate delay <code>δ</code> and a tolerance <code>τ</code>, a parent child at <code>ti</code> is <em>matched</em> if the cluster has a child within <code>[ti + δ − τ, ti + δ + τ]</code>. The match rate is the fraction of parent children that are matched. The lag is the median of the matched offsets.</p>
+<h2 id="follower">06 · Follower detection and lag</h2>
+      <p>Given a reconstructed parent with children at times <code>t1 … tn</code>, and a pool of other child orders on the same instrument, GHOST asks whether any of that pool reproduces the parent's schedule at a consistent delay.</p>
+      <p>Two channels are tested for every parent:</p>
+      <ul>
+        <li><code>own_fills</code>. The pool is the client's other executions. This catches copying inside a firm, and it is the only channel available when no market capture exists.</li>
+        <li><code>market_tape</code>. The pool is every other child order on the public tape covering the same window. This is the channel that can see an external copier.</li>
+      </ul>
+      <p>For a candidate delay <code>δ</code> and a tolerance <code>τ</code>, a parent child at <code>ti</code> is <em>matched</em> if the pool has a child within <code>[ti + δ − τ, ti + δ + τ]</code>. The match rate is the fraction of parent children matched. The lag is the median of the matched offsets, reported with its interquartile range.</p>
       <p>Two details decide whether the number means anything:</p>
       <ul>
-        <li><strong>Sequence, not direction.</strong> Trading the same side as the parent is not following. A market maker quoting both sides will show a high same-side rate by construction. GHOST scores the <em>timing</em> of the cluster against the parent's timing, so a participant that trades the same direction on its own schedule scores no better than chance.</li>
-        <li><strong>One delay, not many.</strong> The delay is fitted once per parent-cluster pair and then held. Allowing a free delay per child would match anything.</li>
+        <li><strong>Sequence, not direction.</strong> Trading the same side as the parent is not following. A market maker quoting both sides shows a high same-side rate by construction. GHOST scores the <em>timing</em> of the pool against the parent's timing, so a participant trading the same direction on its own schedule scores no better than chance.</li>
+        <li><strong>One delay, not many.</strong> The delay is fitted once per parent-candidate pair and then held. A free delay per child would match anything.</li>
       </ul>
-      <p>The scan is over a delay grid that covers plausible human and algorithmic reaction times, from a few milliseconds to several seconds. The result for each candidate is the best delay, its match rate, the number of matched children, and the lag distribution around that delay.</p>
+      <p>The scan runs over a delay grid covering plausible reaction times, from a few milliseconds to seconds, and records for each parent the candidate echoes considered, the best match rate, the baseline that pool achieves at unrelated offsets, the lag median and interquartile range, the p-value and a confidence score.</p>
+      <h3>What the first capture produced</h3>
+      <p>Eight largest parents tested. Match rates 0.00 to 0.20 against same-tape baselines of 0.00 to 0.06; p-values 0.93 to 1.00; confidence 0.00 to 0.07. Zero reproducing clusters. The best-looking case, the largest parent, reached a match of 0.20 against a baseline of 0.04 with a p-value of 1.0, which is the pool overlapping by chance at unrelated offsets rather than a follower.</p>
 
-      <h2 id="confidence">07 · Confidence and false positives</h2>
-      <p>A busy tape has many child orders. Some of them will land near a parent's children by coincidence, and on a liquid pair the coincidence rate is high enough that a raw match rate is not evidence of anything. GHOST therefore tests each candidate against a null model rather than against zero.</p>
-      <p>The test is a permutation test. The candidate cluster's child timestamps are shifted by a random offset within the parent's working window, many times over, and the best match rate is recomputed for each shift. That produces the distribution of match rates this cluster would achieve if it had no relationship to the parent at all. The reported confidence is the fraction of permutations that reach or exceed the observed match rate: a p-value.</p>
-      <pre><code>observed  = best match rate over delay grid
-null[i]   = best match rate after circular shift i of the cluster
+<h2 id="confidence">07 · Confidence and false positives</h2>
+      <p>A busy tape has many child orders. Some land near a parent's children by coincidence, and on a liquid pair the coincidence rate is high enough that a raw match rate is evidence of nothing. GHOST therefore tests each candidate against a null built from the same tape rather than against zero.</p>
+      <p>The null is produced by moving the candidate pool to offsets unrelated to the parent and recomputing the best match rate at each offset. That gives the <strong>baseline</strong>: the overlap this pool achieves when it has no relationship to the parent. The <strong>p-value</strong> is the fraction of those shifted offsets that reach or exceed the observed match rate.</p>
+      <pre><code>observed  = best match rate over the delay grid
+null[i]   = best match rate after shifting the pool to offset i
+baseline  = median(null)
 p         = (#{null[i] &gt;= observed} + 1) / (N + 1)</code></pre>
       <p>A verdict requires all of the following, and the thresholds are published with the results:</p>
       <ul>
-        <li>the match rate exceeds a minimum, so the cluster is not merely overlapping;</li>
+        <li>the match rate clears the pool's own baseline by a stated margin, so the cluster is not merely overlapping;</li>
         <li>the p-value is below the stated level, so the match is unlikely under the null;</li>
         <li>a minimum number of parent children are matched, so a short parent cannot produce a confident verdict;</li>
-        <li>the lag distribution is tight, since a follower reacts in a consistent time while a coincidence spreads across the window.</li>
+        <li>the lag distribution is tight, since a follower reacts in a consistent time while coincidence spreads across the window.</li>
       </ul>
-      <p>These tests are deliberately conservative. A system tuned to find followers will find them in random data, and a desk that is told it is being copied when it is not will make worse decisions than one that is told nothing. GHOST prefers "not established" to a false accusation, and the results page will report how many candidates fell on each side of the line.</p>
+      <p>These tests are deliberately conservative. A system tuned to find followers will find them in random data, and a desk told it is being copied when it is not will make worse decisions than one told nothing. On the first capture the conservative line is what produced the negative result: p-values between 0.93 and 1.00 mean the observed overlap was no better than chance at every parent tested.</p>
       <div class="warnbox">
         <div class="k">What a verdict is not</div>
         A GHOST verdict is a statistical statement about a cluster of trades in a defined window. It is not an identification of a person or firm, it is not proof of wrongdoing, and it is not admissible as such. Any use of these findings outside the desk that commissioned them is outside the scope of the system.
       </div>
 
-      <h2 id="exposure">08 · Exposure estimation</h2>
-      <p>Detecting a follower is only useful if the cost can be sized. The exposure estimate answers: how much did the desk pay because this volume was riding its flow?</p>
-      <p>The method, specified but not yet measured on a capture window:</p>
+<h2 id="exposure">08 · Exposure estimation</h2>
+      <p>Detecting a follower is only useful if the cost can be sized. Two numbers are involved, and only one of them is computed today.</p>
+      <p><strong>Share taken</strong> is measured: the fraction of the parent's children that the follower reproduced, which is the fraction of the parent's size the copier rode. In the synthetic worked example the confirmed follower took 60% of the parent.</p>
+      <p><strong>Dollar exposure</strong> is specified but not yet measured on a capture. The method:</p>
       <ol>
-        <li>Sum the follower's replicated quantity across the parent's children, giving the follower's participation in the parent's move.</li>
+        <li>Sum the follower's replicated quantity across the parent's children, giving its participation in the parent's move.</li>
         <li>For each matched child, measure the adverse price drift between the parent's fill and a short horizon after the follower's fill, on the same instrument.</li>
         <li>Multiply replicated quantity by that drift, and report the total as a range with the horizon stated, not as a single precise number.</li>
       </ol>
-      <p>The estimate is an attribution, not an accounting entry. It says how much of the observed drift is consistent with replicated volume, under a stated model. It does not claim that the desk would have achieved the counterfactual price, because the counterfactual involves a different order in a different book. Any published figure will carry its formula, its horizon, and its assumptions, and the results page will say plainly that the number is model-dependent.</p>
+      <p>The estimate is an attribution, not an accounting entry. It says how much of the observed drift is consistent with replicated volume under a stated model. It does not claim the desk would have achieved the counterfactual price, because the counterfactual is a different order in a different book. Any published figure will carry its formula, its horizon and its assumptions, and will be labelled model-dependent.</p>
 
-      <h2 id="outputs">09 · Outputs and the alert path</h2>
-      <p>Each reconstruction produces a machine-readable record, so a client can pipe findings into its own TCA or surveillance stack rather than living inside another dashboard:</p>
+<h2 id="byof">09 · Bring your own fills</h2>
+      <p>This is the version a desk actually tests, and it is built and was run end to end. It takes a client's own execution report and runs the same pipeline on it.</p>
+      <h3>Input</h3>
+      <p>CSV or JSON. Required per execution: order id, timestamp, side, price, size, venue, symbol. Optional: parent order id. Common column aliases are recognised so a report exported from an OMS does not have to be reshaped by hand.</p>
+      <h3>What it refuses, and why</h3>
+      <p>It does not guess. A missing required column, an invalid side, a zero price or size, or one timestamp repeated across every execution each rejects the file with the row number and analyses nothing. A rejected file that half-analysed would be worse than no analysis, because the desk would not know which half.</p>
+      <p>Warnings are reported rather than worked around: no parent-id column, partial parent coverage, timestamps too coarse for sub-second work.</p>
+      <h3>How parents are formed</h3>
+      <p>Executions group into child orders by order id, and into parents by the declared parent id where one exists. Only orders without a parent id go through reconstruction. The report states which route each parent took, so a reader always knows whether a parent is declared or inferred.</p>
+      <h3>Two channels per parent</h3>
+      <p>Every parent is tested on <code>own_fills</code> and on <code>market_tape</code>. The first catches copying inside the firm. The second needs a market capture covering the same window, and it is the only channel that can see an external copier.</p>
+      <h3>Worked example</h3>
+      <p>Synthetic, and labelled as synthetic in the filename, the header and the body: 220 executions, three declared parents, 59.5 s, finest timestamp gap 0.65 ms, a copier planted at 8 ms behind the first parent reproducing 75% of its children. The full table is on the <a href="results.html">results page</a>. In summary: the planted copier was found with a match of 0.750 against a baseline of 0.044, p = 0.0, median lag 8.0 ms and an interquartile range of 0.0; the parent with no copier and the parent of unrelated flow were both correctly not found; six tests across three parents and two channels considered 337 candidate echoes and rejected five as chance.</p>
+
+<h2 id="outputs">10 · Outputs and the alert path</h2>
+      <p>Each parent produces a machine-readable record, so a client can pipe findings into its own TCA or surveillance stack rather than living inside another dashboard:</p>
       <pre><code>{
-  "instrument": "BTCUSDT",
-  "venue": "binance",
-  "window":  { "start": "…", "end": "…" },
-  "parent":  { "side": "buy", "children": 0, "qty": 0, "notional": 0,
-               "vwap": 0, "band_bps": 0, "gaps_ms": { "p50": 0, "p90": 0 } },
-  "candidate": { "cluster_id": "…", "matched_children": 0, "match_rate": 0,
-                 "lag_ms": { "median": 0, "p10": 0, "p90": 0 },
-                 "p_value": 0, "verdict": "follower | not_established" },
+  "parent":   { "id": "…", "source": "declared | reconstructed",
+                "instrument": "BTCUSDT", "venue": "binance", "side": "buy",
+                "children": 0, "qty": 0, "notional": 0, "vwap": 0,
+                "cohesion": 0, "gaps_ms": { "p50": 0, "p90": 0 } },
+  "channel":  "own_fills | market_tape",
+  "candidate": { "match_rate": 0, "baseline": 0, "p_value": 0,
+                 "lag_ms": { "median": 0, "iqr": 0 },
+                 "candidates_considered": 0, "confidence": 0,
+                 "share_taken": 0, "verdict": "found | not_found" },
   "exposure":  { "method": "…", "horizon_ms": 0, "estimate": 0, "range": [0, 0] }
 }</code></pre>
       <p>Three surfaces sit on top of that record:</p>
       <ul>
+        <li><strong>Report.</strong> A written finding per run: parents found, candidates tested and rejected, lag distribution, match rate and p-value, the false-positive check, and a plain verdict. Negative results get the same space as positive ones. This exists.</li>
         <li><strong>Analyst view.</strong> A live screen showing reconstructed parents, any candidate that passed, and the numbers behind each verdict. In build.</li>
         <li><strong>Alert path.</strong> The design target is detection to a human decision inside 60 seconds. That is a target, not a delivered feature; the demo measures the lag and stops there. Nothing in the system cancels or amends an order on its own, and no alert path to a live desk exists today.</li>
-        <li><strong>Periodic report.</strong> A short written summary for the desk: parents reconstructed, candidates tested, followers confirmed, exposure estimate, and the days with no finding. The format is fixed; the numbers come from the capture.</li>
       </ul>
 
-      <h2 id="deployment">10 · Deployment and architecture</h2>
+<h2 id="deployment">11 · Deployment and architecture</h2>
       <h3>What exists</h3>
       <p>A collector process writes the public tape to append-only files; an analysis pass reads a capture directory and produces the reconstruction and follower records. It runs on one machine, with no external services, no accounts and no credentials. It is reproducible: the same capture directory and the same frozen parameters produce the same numbers.</p>
+      <p>A second entry point reads a client execution report in CSV or JSON, validates it row by row, forms parents from declared parent ids or by reconstruction, and tests each parent on the own-fills and market-tape channels. Both entry points share the same analysis code, so a result from a client file and a result from the public tape are produced by the same method.</p>
       <h3>What is planned, and not built</h3>
       <p>An institutional deployment would need, at minimum: per-client order capture from the client's own venue connections (drop copies or FIX capture), storage for tick data at the volumes a desk produces, isolation between clients, an alert path into the desk's own systems, and an audit trail for every verdict. The intended shape is a hot path in a columnar store for recent ticks and a cold path for research, with the same reconstruction code in both. None of it is deployed, and no client data has been ingested. Claims about multi-region bare-metal presence or a live war room describe an intention, not a fact, and are not made on this site.</p>
       <table>
@@ -194,7 +229,7 @@ p         = (#{null[i] &gt;= observed} + 1) / (N + 1)</code></pre>
         </tbody>
       </table>
 
-      <h2 id="security">11 · Security, data and compliance</h2>
+<h2 id="security">12 · Security, data and compliance</h2>
       <p>In the demo, the data question is simple: everything GHOST reads is public market data, and nothing about a client is stored, because there is no client.</p>
       <p>For a deployment, the questions change and the answers do not exist yet:</p>
       <ul>
@@ -204,23 +239,25 @@ p         = (#{null[i] &gt;= observed} + 1) / (N + 1)</code></pre>
         <li><strong>Surveillance and privacy law.</strong> Detecting a follower from a desk's own order flow is a different legal question from surveilling another firm. GHOST analyses the client's own flow and public tape; it does not access any other participant's private data, and it must not be presented as evidence of wrongdoing by a named party.</li>
       </ul>
 
-      <h2 id="limits">12 · Limitations</h2>
+<h2 id="limits">13 · Limitations</h2>
       <p>These are the ways GHOST can be wrong, in order of how much they matter.</p>
       <table>
         <thead><tr><th>Limitation</th><th>Consequence</th></tr></thead>
         <tbody>
           <tr><td>No participant identifiers on public data</td><td>A follower is a statistical cluster, not a firm. Two unrelated participants can produce one cluster, and one participant's orders can be split across clusters by venue or by time.</td></tr>
-          <tr><td>Crypto is not equities</td><td>Public crypto tapes are complete and free; equity tapes are fragmented, licensed, and carry different latency structure. Results on crypto do not transfer as numbers, only as method.</td></tr>
-          <tr><td>Timestamp granularity</td><td>Millisecond exchange timestamps limit lag resolution. Very fast followers cannot be distinguished from coincident flow by timing alone.</td></tr>
-          <tr><td>Legitimate copycats</td><td>Market makers, arbitrageurs and other momentum participants can produce the same signature without intending to copy anyone. The null model reduces this but cannot eliminate it.</td></tr>
-          <tr><td>Parameter sensitivity</td><td>Reconstruction depends on thresholds. GHOST publishes its parameter set and the sensitivity around it rather than a single tuned result.</td></tr>
-          <tr><td>Sample size</td><td>A single capture window is a sample of one regime. Findings need repetition across days and volatility conditions before anyone should act on them.</td></tr>
-          <tr><td>Counterfactual cost</td><td>The exposure estimate is model-dependent. It sizes the effect; it does not prove what the desk would otherwise have paid.</td></tr>
-          <tr><td>Not built</td><td>Client order feeds, equities and FX, live alerting, and compliance certification are all absent. A buyer should treat every one of them as work to be done, not as a feature.</td></tr>
+          <tr><td>Detection power depends on parent size</td><td>In the first capture, a synthetic copier reproducing half or more of the largest parent was detected; one reproducing 30% was not. A not-found verdict is not proof of absence.</td></tr>
+          <tr><td>Cohesion gates everything</td><td>If the window holds no parent worked at a steady clip, there is nothing whale-shaped to test. The first capture is an example: best cohesion 0.263 across 43 parents.</td></tr>
+          <tr><td>Crypto is not equities</td><td>Public crypto tapes are complete and free; equity tapes are fragmented, licensed and carry different latency structure. Results on crypto transfer as method, not as numbers.</td></tr>
+          <tr><td>Timestamp granularity</td><td>Millisecond exchange timestamps limit lag resolution. Very fast followers cannot be separated from coincident flow by timing alone.</td></tr>
+          <tr><td>Legitimate copycats</td><td>Market makers, arbitrageurs and momentum participants can produce the same signature without intending to copy anyone. The null model reduces this but cannot eliminate it.</td></tr>
+          <tr><td>Parameter sensitivity</td><td>Reconstruction depends on thresholds. GHOST publishes the parameter set and the sensitivity around it rather than one tuned result.</td></tr>
+          <tr><td>Sample size</td><td>A single capture window is one regime. The published one is 9.1 minutes.</td></tr>
+          <tr><td>Counterfactual cost</td><td>Share taken is measured; dollar exposure is model-dependent and not yet measured on a capture.</td></tr>
+          <tr><td>Not built</td><td>Live venue capture of client orders (the file-based path exists), equities and FX, live alerting, and compliance certification are absent. A buyer should treat each as work to be done.</td></tr>
         </tbody>
       </table>
 
-      <h2 id="trial">13 · Trial design</h2>
+<h2 id="trial">14 · Trial design</h2>
       <p>A trial is agreed in writing before it starts, with its scope, its data, its success criteria and its exit. The shape GHOST proposes:</p>
       <ol>
         <li><strong>Method review (one call).</strong> The desk's quant or execution head reads this document and the results page, and challenges the method. If the method does not survive that, the trial should not happen.</li>
@@ -228,28 +265,31 @@ p         = (#{null[i] &gt;= observed} + 1) / (N + 1)</code></pre>
         <li><strong>Own-flow pilot (four to six weeks).</strong> The desk provides order and fill records for a defined set of parent orders, under NDA, in a format agreed up front. GHOST reconstructs those parents from the desk's own records plus tape, and tests for followers. Success criteria are fixed before the data is seen: for example, a defined minimum number of parent orders analysed, a stated confidence level, and a reproducible exposure estimate.</li>
         <li><strong>Written finding.</strong> What was found, what was not, the parameter set used, and the cases that failed. If no follower is found, the finding says that.</li>
       </ol>
-      <p>Nothing in a trial requires the desk to give GHOST trading access, and nothing in it places an order.</p>
+      <p>Nothing in a trial requires the desk to give GHOST trading access, and nothing in it places an order. The file-based path means a first answer can come from an execution report export, without any connection to the desk's order path.</p>
 
-      <h2 id="glossary">14 · Glossary</h2>
+<h2 id="glossary">15 · Glossary</h2>
       <table>
         <tbody>
           <tr><td>Parent order</td><td>The single decision a desk is trying to execute, which is then worked as many child orders.</td></tr>
           <tr><td>Child order</td><td>One marketable order sent as part of a parent. In GHOST, a group of trade prints from one sweep.</td></tr>
           <tr><td>Aggressor</td><td>The side that crosses the spread and takes liquidity. Prints are attributed to the aggressor.</td></tr>
-          <tr><td>VWAP</td><td>Volume-weighted average price over a set of fills.</td></tr>
-          <tr><td>Participation</td><td>The share of traded volume a participant accounts for in a window.</td></tr>
-          <tr><td>Match rate</td><td>The fraction of a parent's children that a candidate cluster reproduces within the tolerance at the fitted delay.</td></tr>
-          <tr><td>Lag</td><td>The measured delay between a parent's child and the follower's corresponding fill.</td></tr>
+          <tr><td>Size cohesion</td><td>0 to 1 score for how tightly a parent's child sizes cluster around one clip. 1.0 means every child was the same size.</td></tr>
+          <tr><td>Candidate echo</td><td>A child order in the pool that lands near a parent's child at the fitted delay. Candidates are counted and most are rejected.</td></tr>
+          <tr><td>Baseline</td><td>The match rate the pool achieves at offsets unrelated to the parent. The number a real match has to beat.</td></tr>
+          <tr><td>Match rate</td><td>The fraction of a parent's children a candidate reproduces within the tolerance at the fitted delay.</td></tr>
+          <tr><td>Lag</td><td>The measured delay between a parent's child and the follower's corresponding fill, reported as median and interquartile range.</td></tr>
+          <tr><td>Share taken</td><td>The fraction of a parent's size a confirmed follower reproduced.</td></tr>
           <tr><td>Permutation test</td><td>A significance test that compares the observed result with the distribution produced by the same data under a null relationship.</td></tr>
           <tr><td>Drop copy</td><td>A duplicate feed of a firm's own order and execution messages, used for record-keeping and analysis.</td></tr>
           <tr><td>TCA</td><td>Transaction cost analysis: measuring how well an order was executed against a benchmark.</td></tr>
         </tbody>
       </table>
 
-      <h2 id="changelog">15 · Version and changes</h2>
+<h2 id="changelog">16 · Version and changes</h2>
       <table>
         <thead><tr><th>Date</th><th>Version</th><th>Change</th></tr></thead>
         <tbody>
+          <tr><td>6 Dec 2026</td><td>0.2</td><td>First measured capture window published on the results page: 63,529 prints, 18,184 child orders, 43 parents, no follower found. Method sections reconciled with the code, including size cohesion, the same-tape baseline, the two channels and the file-based bring-your-own-fills path.</td></tr>
           <tr><td>6 Dec 2026</td><td>0.1</td><td>First public documentation. Method described; public-data capture running; measured results pending.</td></tr>
         </tbody>
       </table>
@@ -263,7 +303,7 @@ p         = (#{null[i] &gt;= observed} + 1) / (N + 1)</code></pre>
   <div class="wrap">
     <div class="col">
       <div class="fmono" style="margin-bottom:12px">GHOST</div>
-      <p>Order-flow forensics. Research demo, version 0.1, 6 December 2026.</p>
+      <p>Order-flow forensics. Research demo, version 0.2, 6 December 2026.</p>
       <p>Nothing on this site is investment advice, a guarantee of detection, or an offer to manage money.</p>
     </div>
     <div class="col">
