@@ -97,8 +97,8 @@
         <tr><td>Reproducing clusters found</td><td>0</td></tr>
       </tbody>
     </table></div>
-    <p>The best-looking case was the largest parent, the Bybit SOLUSDT sell. Its best candidate reproduced 0.20 of the children, against a same-tape baseline of 0.04, with a p-value of 1.0. In plain terms: something on that tape matched one child in five at some offset, and the same tape produces that much overlap by chance at other offsets. It is not a follower.</p>
-    <p>A p-value near 1.0 is not a broken test. It means the observed match is no better than what the pool of candidate clusters achieves when its timestamps are moved to offsets unrelated to the parent. That is exactly what a false positive looks like when the null is built from the same tape rather than from zero.</p>
+    <p>The best-looking case was the largest parent, the Bybit SOLUSDT sell. Its best candidate reproduced 0.20 of the children, against a same-tape baseline of 0.04, with a p-value of 1.0. In plain terms: something on that tape matched one child in five, and a random set of children from the same tape and side matches that well somewhere in the lag spectrum by chance. It is not a follower.</p>
+    <p>A p-value near 1.0 is not a broken test. It means the observed match is no better than the best overlap that random child-order sets drawn from the same tape and side achieve anywhere in the lag spectrum. That is what a false positive looks like when the null is built from the same tape rather than from zero.</p>
   </div>
 </section>
 

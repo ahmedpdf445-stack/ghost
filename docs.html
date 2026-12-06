@@ -142,17 +142,18 @@
         <li><strong>Sequence, not direction.</strong> Trading the same side as the parent is not following. A market maker quoting both sides shows a high same-side rate by construction. GHOST scores the <em>timing</em> of the pool against the parent's timing, so a participant trading the same direction on its own schedule scores no better than chance.</li>
         <li><strong>One delay, not many.</strong> The delay is fitted once per parent-candidate pair and then held. A free delay per child would match anything.</li>
       </ul>
-      <p>The scan runs over a delay grid covering plausible reaction times, from a few milliseconds to seconds, and records for each parent the candidate echoes considered, the best match rate, the baseline that pool achieves at unrelated offsets, the lag median and interquartile range, the p-value and a confidence score.</p>
+      <p>The scan runs over a delay grid covering plausible reaction times, from a few milliseconds to seconds, and records for each parent the candidate echoes considered, the best match rate, the baseline that random child-order sets from the same tape achieve, the lag median and interquartile range, the p-value and a confidence score.</p>
       <h3>What the first capture produced</h3>
       <p>Eight largest parents tested. Match rates 0.00 to 0.20 against same-tape baselines of 0.00 to 0.06; p-values 0.93 to 1.00; confidence 0.00 to 0.07. Zero reproducing clusters. The best-looking case, the largest parent, reached a match of 0.20 against a baseline of 0.04 with a p-value of 1.0, which is the pool overlapping by chance at unrelated offsets rather than a follower.</p>
 
 <h2 id="confidence">07 · Confidence and false positives</h2>
       <p>A busy tape has many child orders. Some land near a parent's children by coincidence, and on a liquid pair the coincidence rate is high enough that a raw match rate is evidence of nothing. GHOST therefore tests each candidate against a null built from the same tape rather than against zero.</p>
-      <p>The null is produced by moving the candidate pool to offsets unrelated to the parent and recomputing the best match rate at each offset. That gives the <strong>baseline</strong>: the overlap this pool achieves when it has no relationship to the parent. The <strong>p-value</strong> is the fraction of those shifted offsets that reach or exceed the observed match rate.</p>
-      <pre><code>observed  = best match rate over the delay grid
-null[i]   = best match rate after shifting the pool to offset i
+      <p>The null is 200 shuffled anchor sets. For each shuffle, the anchor parent's children are replaced by a random set of child orders drawn from the same tape and the same side, and the identical match procedure runs over the whole lag spectrum, keeping the best match found anywhere. That gives the <strong>baseline</strong>: the best overlap a random set of children from this tape reaches against this pool at whatever lag suits it. The <strong>p-value</strong> is the fraction of the 200 shuffles whose best match anywhere in the lag spectrum reaches or exceeds the observed match.</p>
+      <pre><code>observed  = best match over the delay grid, real parent
+null[i]   = best match over the delay grid, shuffled anchor set i
 baseline  = median(null)
-p         = (#{null[i] &gt;= observed} + 1) / (N + 1)</code></pre>
+p         = (#{null[i] &gt;= observed} + 1) / (200 + 1)</code></pre>
+      <p>This is a random-anchor null scored against the best lag found anywhere, not a shift of the candidate pool. It is the harder test: the null is allowed to pick whichever lag flatters it most, and the real parent still has to beat it.</p>
       <p>A verdict requires all of the following, and the thresholds are published with the results:</p>
       <ul>
         <li>the match rate clears the pool's own baseline by a stated margin, so the cluster is not merely overlapping;</li>
@@ -275,7 +276,7 @@ p         = (#{null[i] &gt;= observed} + 1) / (N + 1)</code></pre>
           <tr><td>Aggressor</td><td>The side that crosses the spread and takes liquidity. Prints are attributed to the aggressor.</td></tr>
           <tr><td>Size cohesion</td><td>0 to 1 score for how tightly a parent's child sizes cluster around one clip. 1.0 means every child was the same size.</td></tr>
           <tr><td>Candidate echo</td><td>A child order in the pool that lands near a parent's child at the fitted delay. Candidates are counted and most are rejected.</td></tr>
-          <tr><td>Baseline</td><td>The match rate the pool achieves at offsets unrelated to the parent. The number a real match has to beat.</td></tr>
+          <tr><td>Baseline</td><td>The best match rate that random child-order sets from the same tape and side achieve anywhere in the lag spectrum. The number a real match has to beat.</td></tr>
           <tr><td>Match rate</td><td>The fraction of a parent's children a candidate reproduces within the tolerance at the fitted delay.</td></tr>
           <tr><td>Lag</td><td>The measured delay between a parent's child and the follower's corresponding fill, reported as median and interquartile range.</td></tr>
           <tr><td>Share taken</td><td>The fraction of a parent's size a confirmed follower reproduced.</td></tr>
