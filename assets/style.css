@@ -119,7 +119,7 @@ figure svg{display:block;width:100%;height:auto}
 figcaption{font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:var(--dim);margin-top:16px;text-transform:uppercase}
 
 /* docs layout */
-.docwrap{display:grid;grid-template-columns:248px 1fr;gap:56px;padding:56px 0 96px;align-items:start}
+.docwrap{display:grid;grid-template-columns:248px minmax(0,1fr);gap:56px;padding:56px 0 96px;align-items:start}
 .docnav{position:sticky;top:88px}
 .docnav .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin-bottom:14px}
 .docnav ol{list-style:none;margin:0;padding:0;counter-reset:d}
@@ -127,7 +127,7 @@ figcaption{font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:var
 .docnav a{display:block;border:0;font-size:13.5px;color:var(--muted);padding:6px 10px 6px 0;line-height:1.35}
 .docnav a::before{content:counter(d,decimal-leading-zero) "  ";font-family:var(--mono);font-size:10.5px;color:var(--dim)}
 .docnav a:hover{color:#fff}
-.docmain{max-width:76ch}
+.docmain{max-width:76ch;min-width:0}
 .docmain h2{scroll-margin-top:90px;margin:64px 0 18px;padding-top:8px}
 .docmain h2:first-of-type{margin-top:0}
 .docmain h3{margin:32px 0 12px;color:#e8eaec}
@@ -153,7 +153,11 @@ footer a{color:var(--muted);border-bottom-color:var(--line2)}
 .fmono{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
 
 @media (max-width:900px){
-  .docwrap{grid-template-columns:1fr;gap:32px}
+  .docwrap{grid-template-columns:minmax(0,1fr);gap:32px}
+  .docmain{max-width:100%}
+  .docmain pre,.docmain table{max-width:100%}
+  table{font-size:13.5px}
+  th,td{padding:10px 8px}
   .docnav{position:static;border-bottom:1px solid var(--line);padding-bottom:20px}
   .grid.g3,.grid.g2{grid-template-columns:1fr}
   .status .row{grid-template-columns:1fr}
