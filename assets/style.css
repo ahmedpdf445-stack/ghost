@@ -55,7 +55,7 @@ hr{border:0;border-top:1px solid var(--line);margin:0}
 
 /* hero */
 .hero{padding:96px 0 64px;border-bottom:1px solid var(--line);position:relative;overflow:hidden}
-.hero::before{content:"";position:absolute;inset:-40% 40% 40% -20%;background:radial-gradient(circle at 30% 30%,rgba(111,227,196,.09),transparent 62%);pointer-events:none}
+.hero::before{content:"";position:absolute;top:-70%;left:-15%;width:65%;height:190%;background:radial-gradient(closest-side,rgba(111,227,196,.10),transparent 72%);filter:blur(38px);pointer-events:none}
 .hero h1{max-width:20ch}
 .hero .lead{margin-top:26px}
 .hero .actions{display:flex;gap:14px;flex-wrap:wrap;margin-top:34px}
@@ -128,7 +128,7 @@ figcaption{font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:var
 .docnav a::before{content:counter(d,decimal-leading-zero) "  ";font-family:var(--mono);font-size:10.5px;color:var(--dim)}
 .docnav a:hover{color:#fff}
 .docmain{max-width:76ch}
-.docmain h2{scroll-margin-top:90px;margin-top:64px;padding-top:8px}
+.docmain h2{scroll-margin-top:90px;margin:64px 0 18px;padding-top:8px}
 .docmain h2:first-of-type{margin-top:0}
 .docmain h3{margin:32px 0 12px;color:#e8eaec}
 .docmain p{font-size:16px}
